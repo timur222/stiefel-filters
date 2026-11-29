@@ -5,10 +5,12 @@ using .StiefelFourBands
 include("samples.jl")
 
 # julia --project=. examples/three_bands/save_function.jl 16 0.1 1 1 0.5
-n = isempty(ARGS) ? 16 : parse(Int, ARGS[1])
-epsilon = length(ARGS) < 2 ? 0.1 : parse(Float64, ARGS[2])
-weights = length(ARGS) <= 2 ? (1.0, 1.0, 0.5) : parse.(Float64, ARGS[3:end])
-sol = oscillating_threebands(n, epsilon; weights)
+include("arguments.jl")
+args, cut = threeband_arguments(ARGS)
+n = isempty(args) ? 16 : parse(Int, args[1])
+epsilon = length(args) < 2 ? 0.1 : parse(Float64, args[2])
+weights = length(args) <= 2 ? (1.0, 1.0, 0.5) : parse.(Float64, args[3:end])
+sol = oscillating_threebands(n, epsilon; weights, cut...)
 rows = [sample_threeband(sol, band) for band in 1:3]
 colors = ("#254d76", "#167459", "#a34526")
 labels = ("E₁", "E₂", "E₃")
@@ -16,7 +18,7 @@ number(x) = @sprintf("%.4g", x)
 
 fig = Figure(size=(1160, 640), fontsize=16, figure_padding=22)
 Label(fig[0, 1:3], "Рациональная функция степени $n", fontsize=25, halign=:left)
-Label(fig[1, 1:3], "Веса  ($(join(number.(weights), ", ")))     ·     ε = $(number(epsilon))",
+Label(fig[1, 1:3], "Веса  ($(join(number.(weights), ", ")))     ·     ε = $(number(epsilon))     ·     Плиток сверху: $(n-sol.filter.m), снизу: $(sol.filter.m)",
       color=:gray35, halign=:left)
 overview = Axis(fig[2, 1:3], xlabel="x", ylabel="f(x)")
 B = Float64(sol.ends[1])
@@ -54,8 +56,9 @@ end
 xlims!(overview, -limit, limit)
 rowgap!(fig.layout, 8)
 out = mkpath(joinpath(@__DIR__, "../../output"))
+suffix = isempty(cut) ? "" : "-upper$(cut.upper_tiles)"
 for extension in ("svg", "png")
-    path = joinpath(out, "rational-function-n$n.$extension")
+    path = joinpath(out, "rational-function-n$n$suffix.$extension")
     save(path, fig)
     println(abspath(path))
 end

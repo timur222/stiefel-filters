@@ -125,3 +125,34 @@ end
         end
     end
 end
+
+@testset "Discrete cut between upper and lower rectangles" begin
+    n = 16
+    @test_throws ArgumentError oscillating_threebands(n, 0.1; upper_tiles=0)
+    @test_throws ArgumentError oscillating_threebands(n, 0.1; upper_tiles=n)
+    @test oscillating_threebands(9, 0.1; upper_tiles=5).ends == oscillating_threebands(9, 0.1).ends
+
+    for (upper, weights) in ((5,(1,1,0.5)), (5,(1,0.5,1)), (1,(1,1,0.5)), (n-1,(1,1,0.5)))
+        s = oscillating_threebands(n, 0.1; upper_tiles=upper, weights)
+        f = s.filter
+        lower = n-upper
+        @test f.m == lower
+        @test f.h == (lower*f.blocks[1].T/2, upper*f.blocks[2].T/2)
+        for (block, tiles) in ((1, 1:lower-1), (2, lower:n-1))
+            band = s.reflected ? 4-block : block+1
+            lo, hi = s.ends[2band-1:2band]
+            errors = Float64[]
+            for tile in tiles
+                contact = StiefelFourBands.welded_wall(f,block,1,tile,s.target)
+                z = s.reflected ? s.target.q/contact.x : contact.x
+                x = StiefelFourBands._paper_x(s.target.q,z)
+                @test lo < x < hi
+                row = welded_value(s,x)
+                @test row.value ≈ contact.value atol=1e-9
+                push!(errors,row.normalized)
+            end
+            @test all(e -> abs(abs(e)-1) < 1e-9, errors)
+            @test all(<(0), errors[2:end] .* errors[1:end-1])
+        end
+    end
+end

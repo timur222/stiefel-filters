@@ -2,21 +2,24 @@ include("../src/four_bands/StiefelFourBands.jl")
 using .StiefelFourBands
 using Printf
 
-n = isempty(ARGS) ? 16 : parse(Int, ARGS[1])
-epsilon = length(ARGS) < 2 ? 0.1 : parse(Float64, ARGS[2])
-weights = length(ARGS) <= 3 ? (1.0, 1.0, 0.5) : parse.(Float64, ARGS[4:end])
-solution = oscillating_threebands(n, epsilon; weights)
-periods = if length(ARGS) < 3
+include("three_bands/arguments.jl")
+args, cut = threeband_arguments(ARGS)
+n = isempty(args) ? 16 : parse(Int, args[1])
+epsilon = length(args) < 2 ? 0.1 : parse(Float64, args[2])
+weights = length(args) <= 3 ? (1.0, 1.0, 0.5) : parse.(Float64, args[4:end])
+solution = oscillating_threebands(n, epsilon; weights, cut...)
+periods = if length(args) < 3
     solution.target.q isa BigFloat ? 6 : nothing
-elseif ARGS[3] == "all"
+elseif args[3] == "all"
     nothing
 else
-    parse(Int, ARGS[3])
+    parse(Int, args[3])
 end
 isnothing(periods) || periods > 0 || error("Число периодов должно быть положительным")
 include("three_bands/samples.jl")
 number(x) = @sprintf("%.12g", x)
 println("Концы полос [B, −B, −1, α, β, 1] = [", join((band_edge_label(x, number) for x in solution.ends), ", "), "]")
+println("Плиток сверху = ", n-solution.filter.m, ", снизу = ", solution.filter.m)
 println("Модули двух склеек = ", solution.moduli)
 
 traces = []
@@ -24,7 +27,7 @@ values = []
 errors = []
 view = isnothing(periods) ? "полные полосы" : "до $periods периодов на полосу"
 layout = Dict{String,Any}("height" => 750, "showlegend" => false,
-    "title" => "n = $n · ε = $epsilon · $view",
+    "title" => "n = $n · ε = $epsilon · сверху $(n-solution.filter.m), снизу $(solution.filter.m) · $view",
     "grid" => Dict("rows" => 3, "columns" => 1, "pattern" => "independent"))
 for band in 1:3
     samples = sample_threeband(solution, band, periods)
@@ -54,7 +57,8 @@ end
 layout["updatemenus"] = [Dict("type" => "buttons", "direction" => "right",
     "x" => 1, "xanchor" => "right", "y" => 1.12, "buttons" => buttons)]
 
-output = joinpath(mkpath(joinpath(@__DIR__, "../output")), "oscillating_threebands.html")
+suffix = isempty(cut) ? "" : "-n$n-upper$(cut.upper_tiles)"
+output = joinpath(mkpath(joinpath(@__DIR__, "../output")), "oscillating_threebands$suffix.html")
 renderer = read(joinpath(@__DIR__, "../vendor/plotly/plotly-basic.min.js"), String)
 figure = StiefelFourBands._plot_json(Dict("data" => traces, "layout" => layout))
 open(output, "w") do io

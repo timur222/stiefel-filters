@@ -1,7 +1,9 @@
 """
-    oscillating_threebands(n, epsilon; weights=(1, 1, 0.5), order=28, normalization=:paper)
+    oscillating_threebands(n, epsilon; upper_tiles=n-2*fld(n,4), weights=(1, 1, 0.5), order=28, normalization=:paper)
 
 Construct three free real bands with targets (-1, 1, 1) and positive weights.
+Place upper_tiles tiles in the upper rectangle (block 2) and n-upper_tiles
+in the lower rectangle (block 1). Both rectangles need at least one tile.
 The half-width on band j is epsilon/weights[j]. The two positive bands
 must have different half-widths for this partial-welding construction.
 Compare the two seam phases and place the two inner cuts using their common
@@ -12,10 +14,12 @@ order [B, -B, -1, α, β, 1]. The stopband runs through infinity. Use
 normalization=:welding for the original coordinate on [-1,1].
 Use `welded_value(solution, x)` on any of the three closed bands.
 """
-function oscillating_threebands(n::Integer, epsilon::Real; weights=(1,1,0.5), order::Int=28, normalization=:paper)
+function oscillating_threebands(n::Integer, epsilon::Real; upper_tiles::Integer=n-2*fld(n,4),
+                                weights=(1,1,0.5), order::Int=28, normalization=:paper)
     normalization in (:paper, :welding) || throw(ArgumentError("normalization must be :paper or :welding"))
-    m = 2 * fld(n, 4)
     n >= 4 || throw(ArgumentError("at least four tiles are needed for the two blocks"))
+    1 <= upper_tiles < n || throw(ArgumentError("upper_tiles must be between 1 and n-1"))
+    m = n - upper_tiles
     length(weights)==3 && all(w -> isfinite(w) && w>0,weights) ||
         throw(ArgumentError("three positive finite weights are required"))
     w1,w2,w3 = Float64.(weights)
