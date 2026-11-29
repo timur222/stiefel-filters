@@ -1,5 +1,5 @@
 """
-    oscillating_threebands(n, epsilon; weights=(1, 1, 0.5), order=28)
+    oscillating_threebands(n, epsilon; weights=(1, 1, 0.5), order=28, normalization=:paper)
 
 Construct three free real bands with targets (-1, 1, 1) and positive weights.
 The half-width on band j is epsilon/weights[j]. The two positive bands
@@ -7,9 +7,13 @@ must have different half-widths for this partial-welding construction.
 Compare the two seam phases and place the two inner cuts using their common
 contact window. The interface uses Float64. Long rectangles use BigFloat
 for the physical endpoints so that distinct bands remain representable.
+In :paper coordinates (Bogatyrev–Garaev, (24)), ends are listed in cyclic
+order [B, -B, -1, α, β, 1]. The stopband runs through infinity. Use
+normalization=:welding for the original coordinate on [-1,1].
 Use `welded_value(solution, x)` on any of the three closed bands.
 """
-function oscillating_threebands(n::Integer, epsilon::Real; weights=(1,1,0.5), order::Int=28)
+function oscillating_threebands(n::Integer, epsilon::Real; weights=(1,1,0.5), order::Int=28, normalization=:paper)
+    normalization in (:paper, :welding) || throw(ArgumentError("normalization must be :paper or :welding"))
     m = 2 * fld(n, 4)
     n >= 4 || throw(ArgumentError("at least four tiles are needed for the two blocks"))
     length(weights)==3 && all(w -> isfinite(w) && w>0,weights) ||
@@ -47,7 +51,10 @@ function oscillating_threebands(n::Integer, epsilon::Real; weights=(1,1,0.5), or
     seam_heights(wall) = map(i -> welded_wall_height(filter, i, wall, m), (1, 2))
     seam = (left=seam_heights(-1), right=seam_heights(1))
     cuts = reflected ? (target.q/R, target.q/L) : (L, R)
-    ends = [-1.0, -target.q, target.q, cuts..., 1.0]
-    (; filter, target, ends, marks, seam, reflected, weights=(w1,w2,w3), epsilon,
+    welding_ends = [-1.0, -target.q, target.q, cuts..., 1.0]
+    ends = normalization == :paper ? [_paper_x(target.q, z) for z in welding_ends] : welding_ends
+    s = sqrt(target.q)
+    gamma = normalization == :paper ? _paper_offset(1, -4s/(1+s)^2) : nothing
+    (; filter, target, ends, welding_ends, normalization, gamma, marks, seam, reflected, weights=(w1,w2,w3), epsilon,
        moduli=map(f -> f.modulus, phases))
 end

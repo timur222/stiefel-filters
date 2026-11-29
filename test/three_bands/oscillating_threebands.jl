@@ -1,6 +1,6 @@
 @testset "Two seam phases with oscillations on all three bands" begin
     for n in (16, 17, 32)
-        solution = oscillating_threebands(n, 0.1)
+        solution = oscillating_threebands(n, 0.1; normalization=:welding)
         f, E = solution.filter, solution.ends
         m = f.m
         @test f.modulus == maximum(solution.moduli)
@@ -29,9 +29,9 @@ end
 @testset "Independent band weights and exchange of the two passbands" begin
     n, epsilon = 16, 0.1
     w = (2.0, 3.0, 1.0)
-    direct = oscillating_threebands(n, epsilon; weights=w)
-    swapped = oscillating_threebands(n, epsilon; weights=(w[1], w[3], w[2]))
-    scaled = oscillating_threebands(n, 2epsilon; weights=2 .* w)
+    direct = oscillating_threebands(n, epsilon; normalization=:welding, weights=w)
+    swapped = oscillating_threebands(n, epsilon; normalization=:welding, weights=(w[1], w[3], w[2]))
+    scaled = oscillating_threebands(n, 2epsilon; normalization=:welding, weights=2 .* w)
     @test scaled.ends == direct.ends
     @test !direct.reflected && swapped.reflected
     q = direct.target.q
@@ -58,7 +58,7 @@ end
 @testset "Three bands with exponentially small physical endpoints" begin
     S = StiefelFourBands
     for n in (1024, 1_000_000)
-        s = oscillating_threebands(n, 0.1)
+        s = oscillating_threebands(n, 0.1; normalization=:welding)
         f, E, outer = s.filter, s.ends, s.target
         @test outer.q > 0 && Float64(outer.q) == 0
         @test all(>(0), diff(E))
@@ -82,5 +82,46 @@ end
         end
         @test all(x -> abs(welded_value(s, x).normalized) <= 1+1e-9, E)
         @test_throws DomainError welded_value(s, (E[4]+E[5])/2)
+    end
+end
+
+@testset "Paper normalization (24) on the projective real axis" begin
+    S = StiefelFourBands
+    for (n, weights) in ((9,(1,1,0.5)), (16,(1,0.5,1)), (1024,(1,1,0.5)), (1_000_000,(1,1,0.5)))
+        s = oscillating_threebands(n, 0.1; weights)
+        E, q = s.ends, s.target.q
+        @test E[1] > 1 && E[2] < -1 && E[3] == -1 && -1 < E[4] < E[5] < E[6] == 1
+        @test 0 < s.gamma < 1
+        @test E[1]*s.gamma ≈ 1
+        if n == 9
+            @test E[[1,4,5]] ≈ [1.01308943848660,-0.67039257787742,-0.56810286907743]
+            for z in (-0.5,-0.001,0.0001,0.001,0.5)
+                a = sqrt(q)
+                x = (1+a)/(1-a) * (z-a)/(z+a)
+                @test S._welding_x(q,x) ≈ z rtol=1e-11
+            end
+        end
+        native = merge(s, (; normalization=:welding, ends=s.welding_ends))
+        for (x,z) in zip(E, native.ends)
+            @test welded_value(s, x) == welded_value(native, z)
+        end
+        f = s.filter
+        for (block,wall,t) in ((1,-1,0.25), (2,-1,n-0.4), (1,1,1.25), (2,1,n-0.75))
+            z = S.welded_wall(f,block,wall,t,s.target).x
+            z = s.reflected ? q/z : z
+            x = S._paper_x(q,z)
+            @test welded_value(s, x).normalized ≈ welded_value(native,z).normalized atol=2e-8
+        end
+        @test welded_value(s, Inf) == welded_value(s, -Inf) == welded_value(native, -sqrt(q))
+        if native.ends[4] < sqrt(q) < native.ends[5]
+            @test_throws DomainError welded_value(s, 0)
+        else
+            @test welded_value(s, 0).value ≈ welded_value(native, sqrt(q)).value
+        end
+        if n <= 16
+            @test_throws DomainError welded_value(s, (E[4]+E[5])/2)
+            @test_throws DomainError welded_value(s, (1+E[1])/2)
+            @test_throws DomainError welded_value(s, (-1+E[2])/2)
+        end
     end
 end

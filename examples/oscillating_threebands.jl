@@ -14,10 +14,10 @@ else
     parse(Int, ARGS[3])
 end
 isnothing(periods) || periods > 0 || error("Число периодов должно быть положительным")
-println("Концы полос = [", join((@sprintf("%.12g", x) for x in solution.ends), ", "), "]")
-println("Модули двух склеек = ", solution.moduli)
-
 include("three_bands/samples.jl")
+number(x) = @sprintf("%.12g", x)
+println("Концы полос [B, −B, −1, α, β, 1] = [", join((band_edge_label(x, number) for x in solution.ends), ", "), "]")
+println("Модули двух склеек = ", solution.moduli)
 
 traces = []
 values = []
@@ -28,13 +28,13 @@ layout = Dict{String,Any}("height" => 750, "showlegend" => false,
     "grid" => Dict("rows" => 3, "columns" => 1, "pattern" => "independent"))
 for band in 1:3
     samples = sample_threeband(solution, band, periods)
-    logx = samples.logx
+    axis_x, xlabel = detail_axis(solution, band, samples.z)
     push!(values, samples.value)
     push!(errors, samples.error)
     suffix = band == 1 ? "" : string(band)
     push!(traces, Dict("type" => "scatter", "mode" => "lines", "name" => "E$band",
-        "xaxis" => "x$suffix", "yaxis" => "y$suffix", "x" => logx, "y" => errors[end]))
-    layout["xaxis$suffix"] = Dict("title" => "log₁₀|x|", "range" => [first(logx), last(logx)])
+        "xaxis" => "x$suffix", "yaxis" => "y$suffix", "x" => axis_x, "y" => errors[end]))
+    layout["xaxis$suffix"] = Dict("title" => xlabel, "range" => collect(extrema(axis_x)))
     layout["yaxis$suffix"] = Dict("title" => "E$band", "range" => [-1.1, 1.1],
                                   "tickvals" => [-1, 0, 1])
 end

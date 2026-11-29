@@ -263,11 +263,77 @@ function _weld_tile_at_height(f, block, wall, v)
     _weld_bisect(height, v, left, t, true)
 end
 
-"""Evaluate the welded rational function on a prescribed working interval."""
+# Add a displacement to ±1 without losing the distance to the band edge.
+# For long rectangles that displacement can be hundreds of thousands of
+# decimal places below 1. Only the final sum needs the extra bits.
+function _paper_offset(base, delta)
+    iszero(delta) && return oftype(delta, base)
+    shift = exponent(abs(delta))
+    # A Float64 sum losing more than 16 mantissa bits can spoil wall inversion.
+    if delta isa BigFloat || shift < -16
+        return setprecision(BigFloat, max(precision(BigFloat), 64-shift)) do
+            base + BigFloat(delta)
+        end
+    end
+    base + delta
+end
+
+# Formula (24), arXiv:2611.17372. Set s=√q and A=(1+s)/(1-s).
+# x=A(z-s)/(z+s) sends q,1 to -1,1 and -1,-q to B,-B (B=A²).
+function _paper_x(q, z, offset=_paper_offset)
+    z == q && return -one(q)
+    z == 1 && return one(q)
+    s = sqrt(q)
+    if z == -1 || z == -q
+        side = z == -1 ? 1 : -1
+        return offset(side, side * 4s / (1-s)^2)
+    end
+    z == -s && return oftype(s, Inf)
+    if z > 0 && s/2 < z < 2s
+        return ((1+s)/(1-s)) * ((z-s)/(z+s))
+    end
+    if abs(z) <= s
+        return offset(-1, 2(z-q) / ((1-s)*(z+s)))
+    end
+    offset(1, 2s*(z-1) / ((1-s)*(z+s)))
+end
+
+function _welding_x(q, x)
+    s = sqrt(q)
+    isinf(x) && return -s
+    x = float(x)
+    d = 2s/(1-s)
+    # Subtract 1 before adding d, preserving tiny offsets even when the
+    # external abscissa has much higher precision than the chart uses.
+    oftype(q, s * (((x+1)+d) / ((1-x)+d)))
+end
+
+"""Evaluate on the solution's band set, including ±Inf in :paper coordinates."""
 function welded_value(solution,x::Real)
-    f=solution.filter; E=solution.ends; target=solution.target
-    band=findfirst(j->E[2j-1]<=x<=E[2j],1:3)
+    E = solution.ends
+    if get(solution, :normalization, :welding) == :paper
+        band = if x >= E[1] || x <= E[2]
+            1
+        elseif E[3] <= x <= E[4]
+            2
+        elseif E[5] <= x <= E[6]
+            3
+        else
+            throw(DomainError(x,"x is outside the working bands"))
+        end
+        # Exact boundary correspondence also avoids magnifying endpoint roundoff.
+        lo, hi = 2band-1, 2band
+        z = x == E[lo] ? solution.welding_ends[lo] :
+            x == E[hi] ? solution.welding_ends[hi] : _welding_x(solution.target.q, x)
+        return _welded_chart_value(solution, z, band)
+    end
+    band = findfirst(j -> E[2j-1] <= x <= E[2j], 1:3)
     isnothing(band) && throw(DomainError(x,"x is outside the working bands"))
+    _welded_chart_value(solution, x, band)
+end
+
+function _welded_chart_value(solution,x,band)
+    f=solution.filter; target=solution.target
     wall=band==1 ? -1 : 1
     if get(solution,:reflected,false)
         x=target.q/x
