@@ -44,14 +44,14 @@ end
 paper_plot_x(solution, zs) = [Float64(StiefelFourBands._paper_x(solution.target.q, z, +)) for z in zs]
 
 function detail_axis(solution, band, zs)
-    xs = paper_plot_x(solution, zs)
-    if band == 1
-        xs = inv.(xs) # continuous through the stopband point at infinity
+    if solution.normalization == :paper && !(solution.target.q isa BigFloat)
+        xs = paper_plot_x(solution, zs)
+        if band == 1
+            xs = inv.(xs) # continuous through the stopband point at infinity
+        end
+        allunique(xs) && return (xs, band == 1 ? "1/x   (∞ ↦ 0)" : "x")
     end
-    if solution.target.q isa BigFloat || !allunique(xs)
-        return Float64.(log10.(abs.(zs))), "log₁₀|z|  (координата склейки)"
-    end
-    xs, band == 1 ? "1/x   (∞ ↦ 0)" : "x"
+    Float64.(log10.(abs.(zs))), "log₁₀|z|  (координата склейки)"
 end
 
 # Preserve visible distinctions when a rounded paper endpoint looks like ±1.

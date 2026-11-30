@@ -156,3 +156,24 @@ end
         end
     end
 end
+
+@testset "Plot normalization and tile count are independent" begin
+    include("../../examples/three_bands/arguments.jl")
+    include("../../examples/three_bands/samples.jl")
+    args, opts = threeband_arguments(["--normalization=welding","16","--upper-tiles","5"])
+    @test args == ["16"]
+    @test opts == (; normalization=:welding, upper_tiles=5)
+    @test threeband_arguments(["--normalization","paper"])[2] == (; normalization=:paper)
+    @test_throws ArgumentError threeband_arguments(["--normalization","other"])
+    @test_throws ArgumentError threeband_arguments(["--normalization=paper","--normalization=welding"])
+
+    s = oscillating_threebands(16, 0.1; opts...)
+    paper = oscillating_threebands(16, 0.1; upper_tiles=5)
+    for band in 1:3
+        zs = plot_nodes(s, band, nothing)
+        @test zs == plot_nodes(paper, band, nothing)
+        @test first(detail_axis(s, band, zs)) == Float64.(log10.(abs.(zs)))
+        xs = paper_plot_x(paper, zs)
+        @test first(detail_axis(paper, band, zs)) == (band == 1 ? inv.(xs) : xs)
+    end
+end
