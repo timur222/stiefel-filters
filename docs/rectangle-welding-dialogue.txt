@@ -830,3 +830,24 @@ R(z) = C · ∏(z − нуль) / ∏(z − полюс).
 
 [Открыть файл на GitHub](https://github.com/timur222/stiefel-filters/blob/main/data/three_bands/n20-upper10-welding.toml) · [Скачать TOML](https://raw.githubusercontent.com/timur222/stiefel-filters/main/data/three_bands/n20-upper10-welding.toml)
 
+[Пользователь]
+А сам проект умеет нули получать?
+
+[Codex]
+Проверю отдельно код для трёх полос и функции для других семейств, чтобы точно сказать, какие нули можно получить штатной командой.
+
+[Пользователь]
+сохрани файл с нулями и полюсами для этой функции julia --project=. examples/three_bands/save_function.jl 100 0.1 1 1 0.5 --upper-tiles 50 --normalization welding
+
+[Codex]
+Для взвешенной трёхполосной функции штатной команды вычисления нулей пока нет. Вычислю их по склейке для `n=100` и разбиения `50+50`, сохраню файл рядом с предыдущим и проверю дробь по значениям на всех трёх полосах.
+
+[Codex]
+Сохранил на GitHub **100 нулей и 100 полюсов** для `n=100`, разбиения `50+50` и нормировки `welding`. Старший коэффициент при моническом знаменателе равен `−0.17511062163489299`.
+
+[Скачать TOML](https://raw.githubusercontent.com/timur222/stiefel-filters/main/data/three_bands/n100-upper50-welding.toml) · [Открыть файл на GitHub](https://github.com/timur222/stiefel-filters/blob/main/data/three_bands/n100-upper50-welding.toml)
+
+В файле каждое число записано как `[Re, Im]`. Проверил дробь по сохранённым данным на всех 4043 точках графика. Максимальное абсолютное расхождение составило менее `1.1e-13`.
+
+Для этой трёхполосной функции я вычислил нули и полюса отдельно по склейке. Сама команда `save_function.jl` по-прежнему сохраняет только SVG и PNG.
+
