@@ -134,8 +134,46 @@ function rectangle_preimage(sol,w;tol=1e-7,maxpanels=16384)
     error("the contour integral did not stabilize at tol=$tol; increase maxpanels or refine the welding solution")
 end
 
+function halfplane_to_rectangle(target, z::Number)
+    isfinite(z) && imag(z)>=0 || throw(DomainError(z, "expected a finite point in the closed upper half-plane"))
+    k = BigFloat(target.q)
+    point = Complex{BigFloat}(z)
+    if isreal(point) && k <= abs(point) <= 1
+        wall = real(point)>0 ? 1.0 : 0.0
+        return complex(wall, Welding._weld_height(target, real(point)))
+    end
+    # J(1+iM-w)=-k/J(w). Fold to the lower half of the rectangle so that
+    # arguments close to the pole at the middle of the lid remain resolved.
+    upper = abs(point)>sqrt(k)
+    reduced = upper ? -k/point : point
+    s = reduced/k
+    # arcsn(s,k) = s RF(1-s²,1-k²s²,1), on the branch through zero.
+    elliptic = s*Welding._zolo_rf((1-s)*(1+s), (1-reduced)*(1+reduced), one(k))
+    w = (1 + elliptic/target.K)/2
+    u, v = upper ? (1-real(w), target.M-imag(w)) : (real(w), imag(w))
+    result = complex(Float64(u), Float64(v))
+    if !isreal(point) && !(0<real(result)<1 && 0<imag(result)<target.M)
+        error("the interior point is closer to the rectangle boundary than the computed coordinates resolve")
+    end
+    result
+end
+
+"""Evaluate Φ at z in the half-plane, in the welding normalization of the primer."""
+function phi_value(sol, z::Number; kwargs...)
+    sol.normalization==:welding && !sol.reflected ||
+        throw(ArgumentError("expected the unreflected welding normalization of the primer"))
+    rectangle_preimage(sol, halfplane_to_rectangle(sol.target, z); kwargs...)
+end
+
 if abspath(PROGRAM_FILE)==@__FILE__
-    length(ARGS)==2 || error("usage: julia --project=. examples/three_bands/inverse_rectangle.jl u v")
+    halfplane = length(ARGS)==3 && ARGS[1]=="--half-plane"
+    halfplane || length(ARGS)==2 ||
+        error("usage: inverse_rectangle.jl u v   or   inverse_rectangle.jl --half-plane real_z imag_z")
     sol=oscillating_threebands(1000,0.1;weights=(1.,1.,0.5),upper_tiles=500,normalization=:welding)
-    println(rectangle_preimage(sol,complex(parse(Float64,ARGS[1]),parse(Float64,ARGS[2]))))
+    if halfplane
+        z = complex(parse(BigFloat,ARGS[2]), parse(BigFloat,ARGS[3]))
+        println(phi_value(sol,z))
+    else
+        println(rectangle_preimage(sol,complex(parse(Float64,ARGS[1]),parse(Float64,ARGS[2]))))
+    end
 end
