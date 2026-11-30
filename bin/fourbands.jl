@@ -6,6 +6,7 @@ using Printf
 const USAGE = """
 Julia four-band filter
   julia --project=. bin/fourbands.jl demo [options]
+  julia --project=. bin/fourbands.jl polygon N T H1 H2 --levels M1 M2 [options]
   julia --project=. bin/fourbands.jl solve N E0 E1 E2 E3 E4 E5 E6 E7 [options]
   julia --project=. bin/fourbands.jl load filter.toml [options]
 
@@ -16,7 +17,8 @@ Julia four-band filter
   --at RE IM          Evaluate both fractions, repeatable
   --method METHOD     sc or theta for genus 3, sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
   --genus 1|2|3|5        Family for solve with prescribed endpoints (default 3)
-  --levels M1 M2      Fix the slit levels during synthesis
+  --levels M1 M2      Slit levels from the bottom, 0 < M1 < M2 < N (required for polygon)
+                      T is the tile height; H1 and H2 are slit-tip abscissas in (-1,1)
   --sides S1 S2       Fix trim sides, above or below
   --order N           Quadrature order for synthesis (default 128)
   --samples N         Number of visual samples per band (default 241)
@@ -30,8 +32,9 @@ function run(args)
     input=copy(args)
     poparg()=isempty(input) ? throw(ArgumentError("missing argument; use --help")) : popfirst!(input)
     command=poparg()
-    command in ("demo","solve","load","periods") || throw(ArgumentError("expected demo, solve, load, or periods"))
-    degree=command=="solve" ? parse(Int,poparg()) : 3
+    command in ("demo","solve","polygon","load","periods") || throw(ArgumentError("expected demo, solve, polygon, load, or periods"))
+    degree=command in ("solve","polygon") ? parse(Int,poparg()) : 3
+    polygon = command=="polygon" ? (parse(Float64,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     endpoints=command=="solve" ? [parse(Float64,poparg()) for _ in 1:8] :
                                   [-1.,0.,.10525,.10772,.35397,.37827,.94801,1.]
     source=command in ("load","periods") ? poparg() : nothing
@@ -77,6 +80,9 @@ function run(args)
     genus!=3 && (levels!==nothing || sides!==nothing) && throw(ArgumentError("--levels and --sides apply to the genus-three inverse"))
     model = if command=="periods"
         read_period_filter(source;order)
+    elseif command=="polygon"
+        isnothing(levels) && throw(ArgumentError("polygon requires --levels M1 M2"))
+        solve_polygon(degree,levels...,polygon...;order,sides=something(sides,(:above,:above)))
     elseif command=="load"
         load_filter(source)
     elseif genus==5
