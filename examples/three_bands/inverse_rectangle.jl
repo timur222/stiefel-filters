@@ -1,5 +1,5 @@
 # Invert the straightening map for the configuration in partial-rectangle-welding.pdf.
-# The complex coordinate in the upper chart is t - i*y (y is depth from the lid).
+# The returned (t,y) represents ζ=t+i*y in B1 and ζ=t-i*y in B2.
 include(joinpath(@__DIR__, "../../src/four_bands/StiefelFourBands.jl"))
 using .StiefelFourBands
 const Welding = StiefelFourBands
@@ -13,8 +13,8 @@ function welded_address(f,s)
     first(Welding._weld_edge(f.blocks[2],f.blocks[1],f.trans,s))
 end
 
-# Values of the horizontal coordinate on the far edge (y=0), from the series
-# on page 4. Only exponentially damped lower-block moments are needed here.
+# Values of Re S_j on Im ζ=0, from the Fourier series for the chart map.
+# The moments for B1 are exponentially damped on this edge.
 function far_coefficients(f,block)
     L=f.h[block]
     if block==2
@@ -84,7 +84,7 @@ end
     rectangle_preimage(sol,w; tol=1e-7, maxpanels=16384)
 
 Return one or both (block,t,y) addresses of a point in the closed straight
-rectangle of the primer. The upper local y increases downwards from the lid.
+rectangle of the primer. The signed chart coordinate is t+i*y in B1 and t-i*y in B2.
 For an interior point, tol controls mesh refinement of the contour integral,
 independently of error in the supplied Fourier solution.
 """
