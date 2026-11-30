@@ -12,7 +12,7 @@ Julia four-band filter
 
   julia --project=. bin/fourbands.jl periods periods.toml [options]
 
-  --plot PATH         Offline interactive HTML (default four-bands.html)
+  --plot PATH         PNG, SVG, or offline interactive HTML (default four-bands.html)
   --save PATH         Save compact filter parameters as TOML
   --at RE IM          Evaluate both fractions, repeatable
   --method METHOD     sc or theta for genus 3, sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
@@ -125,11 +125,37 @@ function run(args)
         println("x=",z,"   r=",v.direct,"   r*=",v.reciprocal)
     end
     savepath===nothing || println("TOML: ",save_filter(savepath,model))
-    println("HTML: ",plot_filter(plotpath,model;samples))
+    (; plotpath, model, samples)
 end
 
 try
-    run(ARGS)
+    result = run(ARGS)
+    if result !== nothing
+        path = result.plotpath
+        ext = lowercase(splitext(path)[2])
+        if ext in (".png", ".svg")
+            import PlotlyKaleido
+            if Sys.islinux()
+                # Use the fonts shipped with the Linux Kaleido launcher, also on headless hosts.
+                bundle = PlotlyKaleido.Kaleido_jll.artifact_dir
+                withenv("FONTCONFIG_PATH"=>joinpath(bundle,"etc","fonts"),
+                        "XDG_DATA_HOME"=>joinpath(bundle,"xdg")) do
+                    PlotlyKaleido.start(mathjax=false)
+                end
+            else
+                PlotlyKaleido.start(mathjax=false)
+            end
+            fig = StiefelFourBands._figure(result.model; samples=result.samples)
+            # Render before opening the destination so a failed export preserves it.
+            image = IOBuffer()
+            PlotlyKaleido.savefig(image, fig; format=ext[2:end], width=1200,
+                                  height=680, scale=ext==".png" ? 2 : 1)
+            write(path, take!(image))
+            println("Image: ", abspath(path))
+        else
+            println("HTML: ",plot_filter(path,result.model;samples=result.samples))
+        end
+    end
 catch ex
     ex isa InterruptException && rethrow()
     println(stderr,sprint(showerror,ex))
