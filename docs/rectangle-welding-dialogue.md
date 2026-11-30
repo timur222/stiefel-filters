@@ -750,3 +750,13 @@ ArgumentError: expected demo, solve, load, or periods
 **Codex**
 
 Этот список команд печатает прежняя версия `bin/fourbands.jl`. Режим `polygon` добавлен в коммите `5c7d621`. В локальной копии ветки `main` обновите проект командой `git pull --ff-only origin main` и повторите исходный запуск. Для отдельной распакованной копии можно скачать [актуальный архив main](https://github.com/timur222/stiefel-filters/archive/refs/heads/main.zip). Команда `julia --project=. bin/fourbands.jl --help` в обновлённой версии выводит строку `polygon N T H1 H2 --levels M1 M2`.
+
+## Как получить изображение четырёхполосного графика
+
+**Пользователь**
+
+а как картинку получить?
+
+**Codex**
+
+Для примера степени 9 с разбиением 2–2–5 готовы [PNG](four_bands/four-bands-2-2-5.png) и [SVG](four_bands/four-bands-2-2-5.svg). Для другого разреза откройте HTML, созданный командой `--plot`, в браузере. Наведите курсор на график и нажмите значок фотоаппарата справа вверху. Браузер скачает `four-band-filter.svg`.
