@@ -862,3 +862,26 @@ R(z) = C · ∏(z − нуль) / ∏(z − полюс).
 
 В проекте есть функция `shtiff_fraction_new(t, n, p, m)`, которая возвращает нули, полюса и коэффициент для другого построения Стифеля. График с вашими весами `(1, 1, 0.5)` строится через `oscillating_threebands`. [Код shtiff_fraction_new](https://github.com/timur222/stiefel-filters/blob/main/src/stiefel/func.jl#L464-L603)
 
+[Пользователь]
+сохрани тогда корни для julia --project=. examples/three_bands/save_function.jl 1000 0.1 1 1 0.5 --upper-tiles 500 --normalization welding
+
+[Codex]
+Вычислю нули, полюса и старший коэффициент для `n=1000` и разбиения `500+500`. Проверю значения на трёх полосах и сохраню результат на GitHub с точностью, достаточной для самых малых корней.
+
+[Codex]
+Наименьший нуль получился около `3.91e-903`. В `Float64` он округляется до нуля, поэтому координаты записаны в TOML десятичными строками. При увеличении порядка расчёта склейки с 28 до 60 все координаты совпали с относительным расхождением меньше `5e-15`.
+
+[Codex]
+Сохранил на GitHub **1000 нулей и 1000 полюсов** для разбиения `500+500` в нормировке `welding`. Старший коэффициент при моническом знаменателе равен `−0.17511062163489299`. [Скачать TOML](https://raw.githubusercontent.com/timur222/stiefel-filters/main/data/three_bands/n1000-upper500-welding.toml) · [Открыть на GitHub](https://github.com/timur222/stiefel-filters/blob/main/data/three_bands/n1000-upper500-welding.toml)
+
+**Вещественные нули** равны приблизительно `3.90965035806101e-903` и `5.92814843543578`. Вещественных полюсов нет. На всех 40 043 точках графика максимальное абсолютное расхождение между дробью из файла и значениями проекта составило `4.27e-13`.
+
+Координаты записаны десятичными строками, чтобы сохранить малые корни. Их можно прочитать в Julia из корня проекта так
+
+```julia
+using TOML
+d = TOML.parsefile("data/three_bands/n1000-upper500-welding.toml")
+roots(key) = [complex(parse(BigFloat, r), parse(BigFloat, i)) for (r, i) in d[key]]
+Z, P = roots("zeros"), roots("poles")
+```
+
