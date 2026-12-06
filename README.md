@@ -12,6 +12,8 @@
 
 [Код построения дроби на Julia](src/three_bands/oscillating_threebands.jl) · [Вычисление её значений](src/three_bands/weighted_welding.jl) · [Скрипт для сохранения изображения](examples/three_bands/save_function.jl).
 
+Для карты Φ из полуплоскости в склеенные прямоугольники приведены формула в точке, доказательство сходимости и оценки стоимости. [Рукопись (PDF)](docs/three_bands/phi-proof.pdf) · [Исходник Typst](docs/three_bands/phi-proof.typ) · [Численная проверка вблизи шва](examples/three_bands/verify_phi_proof.jl).
+
 Для сохранения SVG и PNG из корня проекта выполните команды ниже. Первая устанавливает зависимости при первом запуске, включая CairoMakie. Во второй после степени и допуска передаются веса в порядке `E₁, E₂, E₃`.
 
 ```sh

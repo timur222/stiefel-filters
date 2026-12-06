@@ -101,28 +101,35 @@ function disk_root(coeff,panels)
     nothing
 end
 
-function circle_preimage(g,F,marks,z;panels=192)
+function auxiliary_coordinate(marks,z)
     (;A,B,E,k)=marks
     t=(z+k)*(1+k)/(2k*(z+1))
     ratio=t*(B-A)/(B-E)
-    Z=(A-ratio*E)/(1-ratio)
+    (A-ratio*E)/(1-ratio)
+end
+
+function rectangle_address(g,j,u)
+    x=(2-u-inv(u))/4
+    a=j==1 ? g.a : 1.
+    local_rect=CW._weld_outer(g.L[j])
+    modulus=BigFloat(local_rect.q)
+    point=modulus*(2a*x-1)
+    j==1 && (point=conj(point))
+    imag(point)>0 || error("point outside the selected physical half")
+    remote=abs(point)>sqrt(modulus)
+    arg=remote ? inv(point) : point/modulus
+    elliptic=arg*CW._zolo_rf(1-arg^2,1-(modulus*arg)^2,one(modulus))
+    address=(1+elliptic/local_rect.K)/2
+    remote || (address-=im*g.L[j])
+    j==1 ? conj(address) : address
+end
+
+function circle_preimage(g,F,marks,z;panels=192)
+    Z=auxiliary_coordinate(marks,z)
     polynomials=([-Z; F.inside[2:end]], [1; -Z-F.inside[1]; F.outside])
     for j in (1,2)
         u=disk_root(polynomials[j],panels)
-        isnothing(u) && continue
-        x=(2-u-inv(u))/4
-        a=j==1 ? g.a : 1.
-        local_rect=CW._weld_outer(g.L[j])
-        modulus=BigFloat(local_rect.q)
-        point=modulus*(2a*x-1)
-        j==1 && (point=conj(point))
-        imag(point)>0 || error("point outside the selected physical half")
-        remote=abs(point)>sqrt(modulus)
-        arg=remote ? inv(point) : point/modulus
-        elliptic=arg*CW._zolo_rf(1-arg^2,1-(modulus*arg)^2,one(modulus))
-        address=(1+elliptic/local_rect.K)/2
-        remote || (address-=im*g.L[j])
-        return j, j==1 ? conj(address) : address
+        isnothing(u) || return j, rectangle_address(g,j,u)
     end
     error("unresolved chart; increase the contour quadrature or evaluate on the seam")
 end
