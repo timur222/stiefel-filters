@@ -13,6 +13,9 @@ Julia four-band filter
   julia --project=. bin/fourbands.jl periods periods.toml [options]
 
   --plot PATH         PNG, SVG, or offline interactive HTML (default four-bands.html)
+  --xrange LEFT RIGHT Plot this x interval; repeat for several disjoint intervals
+  --bands B1 [B2 ...] Show only these working bands, numbered from 1 on the left (e.g. 2 4 or 2,4)
+                      With --xrange, show only the parts of these bands inside the x ranges
   --save PATH         Save compact filter parameters as TOML
   --at RE IM          Evaluate both fractions, repeatable
   --method METHOD     sc or theta for genus 3, sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
@@ -21,7 +24,7 @@ Julia four-band filter
                       T is the tile height; H1 and H2 are slit-tip abscissas in (-1,1)
   --sides S1 S2       Fix trim sides, above or below
   --order N           Quadrature order for synthesis (default 128)
-  --samples N         Number of visual samples per band (default 241)
+  --samples N         Number of samples per visible band or gap segment (default 241)
 """
 
 function run(args)
@@ -40,6 +43,8 @@ function run(args)
     source=command in ("load","periods") ? poparg() : nothing
     plotpath="four-bands.html"; savepath=nothing; levels=nothing; sides=nothing
     genus=3; order=128; method=nothing; points=ComplexF64[]; samples=241
+    bands = Int[]
+    xranges = Tuple{Float64,Float64}[]
     while !isempty(input)
         opt=poparg()
         command=="periods" && opt in ("--sides","--levels") && throw(ArgumentError("set slit levels and sides in the period file"))
@@ -48,6 +53,14 @@ function run(args)
         end
         if opt=="--plot"
             plotpath=poparg()
+        elseif opt=="--xrange"
+            push!(xranges,(parse(Float64,poparg()),parse(Float64,poparg())))
+        elseif opt=="--bands"
+            (isempty(input) || startswith(first(input),"--")) &&
+                throw(ArgumentError("--bands needs at least one band number"))
+            while !isempty(input) && !startswith(first(input),"--")
+                append!(bands,parse.(Int,split(poparg(),',')))
+            end
         elseif opt=="--save"
             savepath=poparg()
         elseif opt=="--at"
@@ -124,14 +137,15 @@ function run(args)
         v=method==:theta ? evaluate(model,z;method,curve) : evaluate(model,z;method)
         println("x=",z,"   r=",v.direct,"   r*=",v.reciprocal)
     end
-    savepath===nothing || println("TOML: ",save_filter(savepath,model))
-    (; plotpath, model, samples)
+    (; plotpath, savepath, model, samples, bands=isempty(bands) ? nothing : bands, xranges)
 end
 
 try
     result = run(ARGS)
     if result !== nothing
         path = result.plotpath
+        fig = StiefelFourBands._figure(result.model;samples=result.samples,bands=result.bands,xranges=result.xranges)
+        isnothing(result.savepath) || println("TOML: ",save_filter(result.savepath,result.model))
         ext = lowercase(splitext(path)[2])
         if ext in (".png", ".svg")
             import PlotlyKaleido
@@ -145,7 +159,6 @@ try
             else
                 PlotlyKaleido.start(mathjax=false)
             end
-            fig = StiefelFourBands._figure(result.model; samples=result.samples)
             # Render before opening the destination so a failed export preserves it.
             image = IOBuffer()
             PlotlyKaleido.savefig(image, fig; format=ext[2:end], width=1200,
@@ -153,7 +166,7 @@ try
             write(path, take!(image))
             println("Image: ", abspath(path))
         else
-            println("HTML: ",plot_filter(path,result.model;samples=result.samples))
+            println("HTML: ",StiefelFourBands._write_plot_html(path,result.model,fig))
         end
     end
 catch ex

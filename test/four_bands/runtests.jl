@@ -30,6 +30,47 @@ include("geometry.jl")
     end
 end
 
+@testset "Plot intervals and working band selection" begin
+    f = load_filter(joinpath(@__DIR__,"../../data/four_bands/filter.toml"))
+    fig(;kwargs...) = StiefelFourBands._figure(f;samples=16,kwargs...)
+    overview(spec) = filter(t -> t["xaxis"] == "x",spec["data"])
+
+    bands = fig(bands=[4,2])
+    @test [s["x0"] for s in bands["layout"]["shapes"] if s["type"]=="rect"] == f.endpoints[[3,7]]
+    @test [bands["layout"]["xaxis$i"]["tickvals"] for i in 2:3] == [f.endpoints[3:4],f.endpoints[7:8]]
+    @test count(t -> t["showlegend"],bands["data"]) == 2
+    @test length(bands["data"]) == 8
+    ymin,ymax = bands["layout"]["yaxis"]["range"]
+    @test 0 < ymin < 1 < ymax && all(t -> all(y -> ymin <= y <= ymax,t["y"]),overview(bands))
+
+    parts = fig(xranges=[(-0.2,-0.1),(-0.8,-0.4),(-0.6,-0.3)])
+    top = overview(parts)
+    @test extrema.(getindex.(top,"x")) == [(-0.8,-0.3),(-0.8,-0.3),(-0.2,-0.1),(-0.2,-0.1)]
+    @test all(t -> length(t["x"]) == 16,parts["data"])
+    @test top[1]["y"] == [wall_values(f,x,1).direct for x in top[1]["x"]]
+    @test parts["layout"]["xaxis"]["range"] == [-0.8,-0.1]
+    @test length(parts["layout"]["annotations"]) == 2
+
+    edge = f.endpoints[3]
+    crossing = fig(xranges=[(edge-0.01,edge+0.001)])
+    @test length(overview(crossing)) == 4
+    @test crossing["layout"]["xaxis2"]["tickvals"] == [edge,edge+0.001]
+    clipped = fig(bands=[2,4],xranges=[(edge-0.01,edge+0.001)])
+    @test length(overview(clipped)) == 2
+    @test clipped["layout"]["xaxis"]["range"] == [edge,edge+0.001]
+
+    gap = fig(xranges=[(0.01,0.02)])
+    @test length(gap["data"]) == count(t -> t["showlegend"],gap["data"]) == 2
+    @test !haskey(gap["layout"],"xaxis2") && isempty(gap["layout"]["shapes"])
+    @test gap["layout"]["yaxis"]["domain"] == [0,1]
+    exterior = fig(xranges=[(1.0,1.2)])
+    @test all(t -> extrema(t["x"]) == (1.0,1.2),exterior["data"])
+    @test_throws ArgumentError fig(bands=[5])
+    @test_throws ArgumentError fig(bands=[1],xranges=[(0.01,0.02)])
+    @test_throws ArgumentError fig(xranges=[(1,1)])
+    @test_throws ArgumentError fig(xranges=[(0,Inf)])
+end
+
 include("digits.jl")
 include("period_input.jl")
 include("other_bands.jl")
