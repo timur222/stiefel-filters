@@ -12,7 +12,7 @@
     for x in (-2.,-.4,.08,.31,.376,.5,1.25)
         @test evaluate(f,x).direct ≈ real(evaluate(f,x+1e-7im).direct) rtol=2e-6 atol=5e-8
     end
-    @test length(StiefelFourBands._figure(base;samples=16)["data"])==16
-    @test length(StiefelFourBands._figure(f;samples=16)["data"])==22
+    @test length(StiefelFourBands._figure(base;samples=16)["data"])==5
+    @test length(StiefelFourBands._figure(f;samples=16)["data"])==7
     @test_throws ArgumentError paper_filter(.7im,3,1,1.8;split=(2,0,.25,.65))
 end

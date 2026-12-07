@@ -12,7 +12,7 @@ Julia four-band filter
 
   julia --project=. bin/fourbands.jl periods periods.toml [options]
 
-  --plot PATH         PNG, SVG, or offline interactive HTML (default four-bands.html)
+  --plot PATH         Plot r(x) on white as PNG, SVG, or offline HTML (default four-bands.html)
   --xrange LEFT RIGHT Plot this x interval; repeat for several disjoint intervals
   --bands B1 [B2 ...] Show only these working bands, numbered from 1 on the left (e.g. 2 4 or 2,4)
                       With --xrange, show only the parts of these bands inside the x ranges

@@ -21,8 +21,14 @@ include("geometry.jl")
         html=read(plot_filter(joinpath(dir,"demo.html"),loaded;samples=32),String)
         @test occursin("Plotly.newPlot",html)
         @test !occursin(r"<script\s+src=",html)
+        @test occursin("body{margin:0;background:#ffffff",html)
         spec=StiefelFourBands._figure(m;samples=32)
-        @test length(spec["data"])==22
+        layout=spec["layout"]
+        @test layout["paper_bgcolor"] == layout["plot_bgcolor"] == "#ffffff"
+        @test isempty(get(layout,"shapes",[]))
+        @test Set(k for k in keys(layout) if occursin(r"^[xy]axis",k)) == Set(["xaxis","yaxis"])
+        @test length(spec["data"]) == 7  # four bands and three gaps on the same axes
+        @test all(t -> t["name"] == "r(x)" && get(t,"xaxis","x") == "x" && get(t,"yaxis","y") == "y",spec["data"])
         @test all(tr->all(v->v===nothing || isfinite(v),tr["y"]) && issorted(tr["x"]),spec["data"])
         d=TOML.parsefile(p); d["T"]*=1.1
         open(io->TOML.print(io,d),p,"w")
@@ -33,38 +39,33 @@ end
 @testset "Plot intervals and working band selection" begin
     f = load_filter(joinpath(@__DIR__,"../../data/four_bands/filter.toml"))
     fig(;kwargs...) = StiefelFourBands._figure(f;samples=16,kwargs...)
-    overview(spec) = filter(t -> t["xaxis"] == "x",spec["data"])
+    intervals(spec) = [extrema(t["x"]) for t in spec["data"]]
 
     bands = fig(bands=[4,2])
-    @test [s["x0"] for s in bands["layout"]["shapes"] if s["type"]=="rect"] == f.endpoints[[3,7]]
-    @test [bands["layout"]["xaxis$i"]["tickvals"] for i in 2:3] == [f.endpoints[3:4],f.endpoints[7:8]]
-    @test count(t -> t["showlegend"],bands["data"]) == 2
-    @test length(bands["data"]) == 8
+    @test intervals(bands) == [(f.endpoints[3],f.endpoints[4]),(f.endpoints[7],f.endpoints[8])]
+    for (t,b) in zip(bands["data"],(2,4))
+        @test t["y"] == [wall_values(f,x,b).direct for x in t["x"]]
+    end
     ymin,ymax = bands["layout"]["yaxis"]["range"]
-    @test 0 < ymin < 1 < ymax && all(t -> all(y -> ymin <= y <= ymax,t["y"]),overview(bands))
+    @test 0 < ymin < 1 < ymax && all(t -> all(y -> ymin <= y <= ymax,t["y"]),bands["data"])
 
     parts = fig(xranges=[(-0.2,-0.1),(-0.8,-0.4),(-0.6,-0.3)])
-    top = overview(parts)
-    @test extrema.(getindex.(top,"x")) == [(-0.8,-0.3),(-0.8,-0.3),(-0.2,-0.1),(-0.2,-0.1)]
+    @test intervals(parts) == [(-0.8,-0.3),(-0.2,-0.1)]
     @test all(t -> length(t["x"]) == 16,parts["data"])
-    @test top[1]["y"] == [wall_values(f,x,1).direct for x in top[1]["x"]]
     @test parts["layout"]["xaxis"]["range"] == [-0.8,-0.1]
-    @test length(parts["layout"]["annotations"]) == 2
 
     edge = f.endpoints[3]
     crossing = fig(xranges=[(edge-0.01,edge+0.001)])
-    @test length(overview(crossing)) == 4
-    @test crossing["layout"]["xaxis2"]["tickvals"] == [edge,edge+0.001]
+    @test intervals(crossing) == [(edge-0.01,edge),(edge,edge+0.001)]
     clipped = fig(bands=[2,4],xranges=[(edge-0.01,edge+0.001)])
-    @test length(overview(clipped)) == 2
+    @test intervals(clipped) == [(edge,edge+0.001)]
     @test clipped["layout"]["xaxis"]["range"] == [edge,edge+0.001]
 
     gap = fig(xranges=[(0.01,0.02)])
-    @test length(gap["data"]) == count(t -> t["showlegend"],gap["data"]) == 2
-    @test !haskey(gap["layout"],"xaxis2") && isempty(gap["layout"]["shapes"])
-    @test gap["layout"]["yaxis"]["domain"] == [0,1]
+    curve = only(gap["data"])
+    @test curve["y"] == [evaluate(f,x).direct for x in curve["x"]]
     exterior = fig(xranges=[(1.0,1.2)])
-    @test all(t -> extrema(t["x"]) == (1.0,1.2),exterior["data"])
+    @test intervals(exterior) == [(1.0,1.2)]
     @test_throws ArgumentError fig(bands=[5])
     @test_throws ArgumentError fig(bands=[1],xranges=[(0.01,0.02)])
     @test_throws ArgumentError fig(xranges=[(1,1)])
