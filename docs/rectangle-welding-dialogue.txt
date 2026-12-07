@@ -1417,3 +1417,24 @@ julia --project=. bin/fourbands.jl load filter-9.toml --bands 2 4 --plot bands-2
 
 Параметры можно совмещать. Тогда на рисунок попадут пересечения выбранных полос с заданными отрезками. Выбор работает для PNG, SVG и HTML. [Примеры в README](https://github.com/timur222/stiefel-filters#фильтр-на-четырёх-полосах)
 
+[Пользователь]
+тот скрипт для 4 полос сделай так, чтоб фон был всегда белым. Убери график обратной функции. Пусть выводит только одну картинку графика, а не 2, как сейчас
+
+[Codex]
+Проверю, как `fourbands.jl` собирает рисунок для PNG, SVG и HTML. Оставлю одну панель с графиком основной дроби на белом фоне и проверю результат на вашем примере степени 9.
+
+[Codex]
+Проверил полный PNG и фрагмент `[0.4, 0.8]`: оба показывают одну синюю кривую на белом фоне. В HTML два выбранных отрезка тоже отображаются на одних осях. Обновляю примеры в репозитории.
+
+[Codex]
+Обновил `fourbands.jl` на GitHub. Теперь в PNG, SVG и HTML выводится **один график основной дроби `r(x)` на белом фоне**. [Полный график степени 9](https://raw.githubusercontent.com/timur222/stiefel-filters/971feb56aaf6f5c597c5d135fc7b62fa8d169682/docs/four_bands/four-bands-2-2-5.png) · [Фрагмент от 0.4 до 0.8](https://raw.githubusercontent.com/timur222/stiefel-filters/971feb56aaf6f5c597c5d135fc7b62fa8d169682/docs/four_bands/four-bands-2-2-5-fragment.png)
+
+Чтобы получить `filter-9.png`, выполните в корне проекта
+
+```bash
+git pull --ff-only
+julia --project=. bin/fourbands.jl polygon 9 0.35 0.2 0.4 --levels 2 4 --plot filter-9.png
+```
+
+Для отдельного участка добавьте `--xrange 0.4 0.8`. Для второй и четвёртой полос целиком используйте `--bands 2 4`.
+
