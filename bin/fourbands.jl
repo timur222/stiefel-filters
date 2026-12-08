@@ -13,7 +13,9 @@ Julia four-band filter
   julia --project=. bin/fourbands.jl periods periods.toml [options]
 
   --plot PATH         Plot r(x) on white as PNG, SVG, or offline HTML (default four-bands.html)
-  --xrange LEFT RIGHT Plot this x interval; repeat for several disjoint intervals
+  --log-x             Plot r(10^x), with exponents on the horizontal axis
+  --xrange LEFT RIGHT Plot this displayed x interval; repeat for several disjoint intervals
+                      With --log-x, e.g. -3 0 selects filter arguments from 0.001 to 1
   --bands B1 [B2 ...] Show only these working bands, numbered from 1 on the left (e.g. 2 4 or 2,4)
                       With --xrange, show only the parts of these bands inside the x ranges
   --save PATH         Save compact filter parameters as TOML
@@ -45,6 +47,7 @@ function run(args)
     genus=3; order=128; method=nothing; points=ComplexF64[]; samples=241
     bands = Int[]
     xranges = Tuple{Float64,Float64}[]
+    logx = false
     while !isempty(input)
         opt=poparg()
         command=="periods" && opt in ("--sides","--levels") && throw(ArgumentError("set slit levels and sides in the period file"))
@@ -53,6 +56,8 @@ function run(args)
         end
         if opt=="--plot"
             plotpath=poparg()
+        elseif opt=="--log-x"
+            logx=true
         elseif opt=="--xrange"
             push!(xranges,(parse(Float64,poparg()),parse(Float64,poparg())))
         elseif opt=="--bands"
@@ -137,14 +142,15 @@ function run(args)
         v=method==:theta ? evaluate(model,z;method,curve) : evaluate(model,z;method)
         println("x=",z,"   r=",v.direct,"   r*=",v.reciprocal)
     end
-    (; plotpath, savepath, model, samples, bands=isempty(bands) ? nothing : bands, xranges)
+    (; plotpath, savepath, model, samples, bands=isempty(bands) ? nothing : bands, xranges, logx)
 end
 
 try
     result = run(ARGS)
     if result !== nothing
         path = result.plotpath
-        fig = StiefelFourBands._figure(result.model;samples=result.samples,bands=result.bands,xranges=result.xranges)
+        fig = StiefelFourBands._figure(result.model;samples=result.samples,bands=result.bands,
+                                       xranges=result.xranges,logx=result.logx)
         isnothing(result.savepath) || println("TOML: ",save_filter(result.savepath,result.model))
         ext = lowercase(splitext(path)[2])
         if ext in (".png", ".svg")

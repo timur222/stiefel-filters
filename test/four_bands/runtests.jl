@@ -72,6 +72,48 @@ end
     @test_throws ArgumentError fig(xranges=[(0,Inf)])
 end
 
+@testset "Plot r(10^x) against the base-ten exponent" begin
+    f = load_filter(joinpath(@__DIR__,"../../data/four_bands/filter.toml"))
+    fig(;kwargs...) = StiefelFourBands._figure(f;samples=17,logx=true,kwargs...)
+    default = fig()
+    @test default["layout"]["xaxis"]["range"] == [log10(f.endpoints[3])-1,0.0]
+    @test all(t -> all(isfinite,t["x"]) && all(>(0),t["customdata"]),default["data"])
+    @test default["layout"]["yaxis"]["title"] == "r(10ˣ)"
+
+    bands = fig(bands=[2,4],xranges=[(-3,0)])
+    @test length(bands["data"]) == 2
+    for (trace,b) in zip(bands["data"],(2,4))
+        arguments = trace["customdata"]
+        lo,hi = f.endpoints[2b-1:2b]
+        @test extrema(trace["x"]) == (log10(lo),log10(hi))
+        @test extrema(arguments) == (lo,hi)
+        @test arguments ≈ exp10.(trace["x"])
+        @test trace["y"] == [wall_values(f,t,b).direct for t in arguments]
+    end
+
+    # This degree-two filter also has an independent rational formula on t > 0.
+    g = zolotarev_fourbands(.7im,2)
+    sample = StiefelFourBands._figure(g;samples=17,logx=true,xranges=[(-3,-2),(-1,0)])
+    @test sample["layout"]["xaxis"]["range"] == [-3.0,0.0]
+    mu = elliptic_constants(g.T).mu
+    for trace in sample["data"]
+        xs = trace["x"]
+        @test last(xs) <= -2 || first(xs) >= -1
+        ts = exp10.(xs)
+        expected = (1-mu^2)*(1+sqrt(g.q))^2 ./ (2 .* (ts .+ g.q ./ ts))
+        @test trace["y"] ≈ expected rtol=2e-10
+    end
+
+    crossing = cubic_fourbands(-4.5:1:2.5)
+    part = only(StiefelFourBands._figure(crossing;samples=17,logx=true,bands=[3],
+                                        xranges=[(-4,0)])["data"])
+    @test extrema(part["x"]) == (-4.0,log10(0.5))
+    @test last(part["customdata"]) == 0.5
+    @test_throws ArgumentError fig(bands=[1])
+    @test_throws ArgumentError fig(xranges=[(-400,-350)])
+    @test_throws ArgumentError fig(xranges=[(350,400)])
+end
+
 include("digits.jl")
 include("period_input.jl")
 include("other_bands.jl")

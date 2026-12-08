@@ -19,12 +19,15 @@ function _plot_json(x)
     throw(ArgumentError("unsupported value in plot specification"))
 end
 
-function _direct_trace(x, y; sparse=false)
-    Dict("type"=>"scatter", "mode"=>sparse ? "markers" : "lines",
-         "x"=>x, "y"=>y, "name"=>"r(x)",
+function _direct_trace(x, y, name; sparse=false, arguments=nothing)
+    argument_line = isnothing(arguments) ? "" : "t = %{customdata:.8g}<br>"
+    trace = Dict("type"=>"scatter", "mode"=>sparse ? "markers" : "lines",
+         "x"=>x, "y"=>y, "name"=>name,
          "marker"=>Dict("size"=>2.5,"color"=>_plot_direct),
          "line"=>Dict("color"=>_plot_direct,"width"=>2.4),
-         "hovertemplate"=>"x = %{x:.8g}<br>r(x) = %{y:.8g}<extra></extra>")
+         "hovertemplate"=>"x = %{x:.8g}<br>$argument_line$name = %{y:.8g}<extra></extra>")
+    isnothing(arguments) || (trace["customdata"] = arguments)
+    trace
 end
 
 source_genus(::ZolotarevFourBands) = 1
@@ -38,7 +41,7 @@ _plot_counts(f::FilterModel) = (f.n,f.m1,f.m2-f.m1,f.n-f.m2)
 _plot_target(model,b) = b==1 ? -1 : 1
 _plot_description(f::FilterModel) = "Род 3 · уровни разрезов $(f.m1) и $(f.m2)"
 
-function _plot_segments(e, bands, xranges)
+function _plot_segments(e, bands, xranges; logx=false)
     nband = length(e) ÷ 2
     if !isnothing(bands) && (isempty(bands) || !all(b -> b isa Integer && 1 <= b <= nband, bands))
         throw(ArgumentError("choose band numbers from 1 to $nband"))
@@ -51,7 +54,17 @@ function _plot_segments(e, bands, xranges)
             throw(ArgumentError("an x range must have finite endpoints with LEFT < RIGHT"))
         push!(windows, (left,right))
     end
-    isempty(windows) && push!(windows, (first(e),last(e)))
+    # Clip windows in the displayed coordinate, keeping the original band numbering.
+    edges = logx ? [t > 0 ? log10(t) : -Inf for t in e] : e
+    if isempty(windows)
+        lo = first(edges)
+        if logx && !isfinite(lo)
+            firstpos = findfirst(isfinite,edges)
+            isnothing(firstpos) && throw(ArgumentError("no positive band endpoint; specify --xrange in log10 coordinates"))
+            lo = max(edges[firstpos]-1,log10(nextfloat(0.0)))
+        end
+        push!(windows, (lo,last(edges)))
+    end
     merged = empty(windows)
     for (left,right) in sort!(windows)
         if isempty(merged) || left > last(merged)[2]
@@ -61,15 +74,16 @@ function _plot_segments(e, bands, xranges)
         end
     end
 
-    segments = @NamedTuple{band::Int,left::Float64,right::Float64}[]
+    segments = @NamedTuple{interval::Int,band::Int,left::Float64,right::Float64}[]
     for (lo,hi) in merged, i in 0:length(e)
         # Odd intervals are working bands. Even intervals include both exterior rays.
         band = isodd(i) ? (i+1)÷2 : 0
         !isnothing(bands) && band ∉ bands && continue
-        left = i == 0 ? lo : max(lo,e[i])
-        right = i == length(e) ? hi : min(hi,e[i+1])
-        left < right && push!(segments, (;band,left,right))
+        left = i == 0 ? lo : max(lo,edges[i])
+        right = i == length(e) ? hi : min(hi,edges[i+1])
+        left < right && push!(segments, (;interval=i,band,left,right))
     end
+    logx && isempty(segments) && throw(ArgumentError("no positive argument interval in this selection; --xrange uses x = log10(t)"))
     isempty(segments) && throw(ArgumentError("the x ranges do not overlap the selected bands on an interval"))
     segments
 end
@@ -81,10 +95,25 @@ function _plot_nodes(left, right, samples)
     xs
 end
 
-function _figure(model; samples=241, bands=nothing, xranges=())
+function _log_plot_arguments(xs, e, interval)
+    lo = interval == 0 ? 0.0 : max(0.0,e[interval])
+    hi = interval == length(e) ? Inf : e[interval+1]
+    loglo, loghi = log10(lo), log10(hi)
+    ts = map(xs) do x
+        # A round trip through log10 can move an endpoint into the adjacent gap.
+        x == loglo && return lo
+        x == loghi && return hi
+        clamp(exp10(x),lo,hi)
+    end
+    0 < first(ts) <= last(ts) < Inf ||
+        throw(ArgumentError("10^x must be finite and positive in Float64; narrow --xrange"))
+    ts
+end
+
+function _figure(model; samples=241, bands=nothing, xranges=(), logx=false)
     samples >= 16 || throw(ArgumentError("at least 16 samples per band are required"))
     e = model.endpoints
-    segments = _plot_segments(e,bands,xranges)
+    segments = _plot_segments(e,bands,xranges;logx)
     selected = !isnothing(bands) || !isempty(xranges)
     traces = Dict[]
     amplitude = _plot_amplitude(model)
@@ -105,47 +134,51 @@ function _figure(model; samples=241, bands=nothing, xranges=())
         "hovermode"=>"closest","showlegend"=>false)
     axis = Dict("showline"=>true,"linecolor"=>"#9aa5aa","gridcolor"=>"#e6e9e9",
                 "zeroline"=>false,"ticks"=>"outside","ticklen"=>3,"automargin"=>true)
-    layout["xaxis"]=merge(axis,Dict("title"=>"x","nticks"=>8))
-    selected && (layout["xaxis"]["range"] = [first(segments).left,last(segments).right])
-    layout["yaxis"]=merge(axis,Dict("title"=>"r(x)","range"=>yrange,"nticks"=>7))
+    name = logx ? "r(10ˣ)" : "r(x)"
+    layout["xaxis"]=merge(axis,Dict("title"=>logx ? "x = log₁₀(t)" : "x","nticks"=>8))
+    (selected || logx) && (layout["xaxis"]["range"] = [first(segments).left,last(segments).right])
+    layout["yaxis"]=merge(axis,Dict("title"=>name,"range"=>yrange,"nticks"=>7))
     counts = _plot_counts(model)
     for part in segments
         xs = _plot_nodes(part.left,part.right,samples)
+        ts = logx ? _log_plot_arguments(xs,e,part.interval) : xs
+        arguments = logx ? ts : nothing
         b = part.band
         if b == 0
             # Break the curve where a pole or an off-screen value interrupts a gap.
-            ys = map(xs) do x
+            ys = map(ts) do t
                 try
-                    y = real(evaluate(model,x).direct)
+                    y = real(evaluate(model,t).direct)
                     abs(y) <= 1.4*limit ? y : nothing
                 catch err
                     err isa DomainError || rethrow()
                     nothing
                 end
             end
-            trace = _direct_trace(xs,ys)
+            trace = _direct_trace(xs,ys,name;arguments)
             trace["line"]["width"] = 1.4
             trace["opacity"] = 0.78
         else
-            rows = [wall_values(model,x,b) for x in xs]
+            rows = [wall_values(model,t,b) for t in ts]
             tiles = counts[b]
-            if (part.left != e[2b-1] || part.right != e[2b]) && hasproperty(first(rows),:height_tiles)
+            if (first(ts) != e[2b-1] || last(ts) != e[2b]) && hasproperty(first(rows),:height_tiles)
                 tiles = abs(last(rows).height_tiles - first(rows).height_tiles)
             end
-            trace = _direct_trace(xs,real.(getproperty.(rows,:direct));sparse=tiles > (samples-1)÷8)
+            trace = _direct_trace(xs,real.(getproperty.(rows,:direct)),name;arguments,sparse=tiles > (samples-1)÷8)
         end
         push!(traces,trace)
     end
     Dict("data"=>traces,"layout"=>layout)
 end
 
-"""Plot r(x) on one white panel in offline HTML. Select bands by number or x ranges by endpoint pairs."""
-function plot_filter(path, model; samples=241, bands=nothing, xranges=())
-    _write_plot_html(path,model,_figure(model;samples,bands,xranges))
+"""Plot r(x), or r(10^x) with logx=true. xranges gives intervals of the displayed x coordinate."""
+function plot_filter(path, model; samples=241, bands=nothing, xranges=(), logx=false)
+    _write_plot_html(path,model,_figure(model;samples,bands,xranges,logx))
 end
 
 function _write_plot_html(path, model, figure)
     spec=_plot_json(figure)
+    name=figure["layout"]["yaxis"]["title"]
     renderer=read(joinpath(@__DIR__, "../../vendor/plotly/plotly-basic.min.js"),String)
     c=_plot_amplitude(model)
     amplitude = c.mu>0 ? @sprintf("μ = %.6g",c.mu) : @sprintf("log μ = %.6g",c.log_mu)
@@ -158,7 +191,7 @@ function _write_plot_html(path, model, figure)
         p{margin:8px 0 16px}#chart{width:100%;min-width:680px}.panels{overflow-x:auto}</style>
         <main><h1>Фильтр степени $(model.n) · полосы: $(length(model.endpoints)÷2)</h1>
         <p> $(_plot_description(model)) · Im τ = $(@sprintf("%.7g",model.T)) · $amplitude</p>
-        <div class="panels"><div id="chart" role="img" aria-label="График основной дроби r(x)"></div></div>
+        <div class="panels"><div id="chart" role="img" aria-label="График основной дроби $name"></div></div>
         <p>Выделите область для увеличения.</p></main>
         <script>""",renderer,"""</script><script id="figure" type="application/json">""",spec,
         """</script><script>const f=JSON.parse(document.getElementById('figure').textContent);
