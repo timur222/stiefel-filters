@@ -39,7 +39,6 @@ source_genus(::Union{PickFourBands,CubicFourBands}) = 5
 _plot_amplitude(model)=elliptic_constants(model.T)
 _plot_counts(f::FilterModel) = (f.n,f.m1,f.m2-f.m1,f.n-f.m2)
 _plot_target(model,b) = b==1 ? -1 : 1
-_plot_description(f::FilterModel) = "Род 3 · уровни разрезов $(f.m1) и $(f.m2)"
 
 function _plot_range(bounds, option)
     length(bounds) == 2 || throw(ArgumentError("$option needs two endpoints"))
@@ -157,11 +156,9 @@ function _figure(model; samples=241, bands=nothing, xranges=(), logx=false, yran
             ymin, ymax = target-margin, target+margin
         end
     end
-    μtext = amplitude.mu>0 ? @sprintf("μ ≈ %.5g",amplitude.mu) : @sprintf("log μ ≈ %.5g",amplitude.log_mu)
     layout = Dict{String,Any}("paper_bgcolor"=>"#ffffff","plot_bgcolor"=>"#ffffff",
         "font"=>Dict("family"=>"DejaVu Sans, Arial, sans-serif","size"=>13,"color"=>"#253440"),
-        "height"=>680,"margin"=>Dict("l"=>76,"r"=>32,"t"=>76,"b"=>62),
-        "title"=>Dict("text"=>"Род $(source_genus(model)) · n = $(model.n) · $μtext","x"=>0.06,"y"=>0.98),
+        "height"=>680,"margin"=>Dict("l"=>76,"r"=>32,"t"=>16,"b"=>62),
         "hovermode"=>"closest","showlegend"=>false)
     axis = Dict("showline"=>true,"linecolor"=>"#9aa5aa","gridcolor"=>"#e6e9e9",
                 "zeroline"=>false,"ticks"=>"outside","ticklen"=>3,"automargin"=>true)
@@ -198,25 +195,21 @@ end
 
 """Plot r(x), or r(10^x) with logx=true. xranges selects displayed x intervals and yrange=(min,max) sets the vertical limits."""
 function plot_filter(path, model; samples=241, bands=nothing, xranges=(), logx=false, yrange=nothing)
-    _write_plot_html(path,model,_figure(model;samples,bands,xranges,logx,yrange))
+    _write_plot_html(path,_figure(model;samples,bands,xranges,logx,yrange))
 end
 
-function _write_plot_html(path, model, figure)
+function _write_plot_html(path, figure)
     spec=_plot_json(figure)
     name=figure["layout"]["yaxis"]["title"]
     renderer=read(joinpath(@__DIR__, "../../vendor/plotly/plotly-basic.min.js"),String)
-    c=_plot_amplitude(model)
-    amplitude = c.mu>0 ? @sprintf("μ = %.6g",c.mu) : @sprintf("log μ = %.6g",c.log_mu)
     open(path,"w") do io
         print(io,"""<!doctype html><html lang="ru"><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Фильтр · степень $(model.n)</title>
+        <title>График фильтра</title>
         <style>:root{color-scheme:light;background:#ffffff}body{margin:0;background:#ffffff;color:#253440;font:16px system-ui,sans-serif}
-        main{max-width:1200px;margin:25px auto;padding:0 16px}h1{font-size:clamp(22px,3vw,34px);margin:0}
+        main{max-width:1200px;margin:0 auto;padding:0 16px}
         p{margin:8px 0 16px}#chart{width:100%;min-width:680px}.panels{overflow-x:auto}</style>
-        <main><h1>Фильтр степени $(model.n) · полосы: $(length(model.endpoints)÷2)</h1>
-        <p> $(_plot_description(model)) · Im τ = $(@sprintf("%.7g",model.T)) · $amplitude</p>
-        <div class="panels"><div id="chart" role="img" aria-label="График основной дроби $name"></div></div>
+        <main><div class="panels"><div id="chart" role="img" aria-label="График основной дроби $name"></div></div>
         <p>Выделите область для увеличения.</p></main>
         <script>""",renderer,"""</script><script id="figure" type="application/json">""",spec,
         """</script><script>const f=JSON.parse(document.getElementById('figure').textContent);

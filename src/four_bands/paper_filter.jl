@@ -119,7 +119,6 @@ function evaluate(f::PaperFilter,z::Number;method=:sc,curve=nothing)
 end
 
 _plot_counts(f::PaperFilter) = [w==1 ? f.n : w==2 ? f.m : f.n-f.m for w in f.walls]
-_plot_description(f::PaperFilter) = "Род 2 · уровень разреза $(f.m)"
 
 """
     paper_filter(tau, P; kwargs...)

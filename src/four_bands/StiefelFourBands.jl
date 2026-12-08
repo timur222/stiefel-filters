@@ -1,7 +1,6 @@
 module StiefelFourBands
 
 using LinearAlgebra
-using Printf
 using TOML
 
 export FilterModel, solve_polygon, synthesize, evaluate, wall_values, elliptic_constants,

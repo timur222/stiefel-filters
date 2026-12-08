@@ -177,7 +177,7 @@ try
             write(path, take!(image))
             println("Image: ", abspath(path))
         else
-            println("HTML: ",StiefelFourBands._write_plot_html(path,result.model,fig))
+            println("HTML: ",StiefelFourBands._write_plot_html(path,fig))
         end
     end
 catch ex

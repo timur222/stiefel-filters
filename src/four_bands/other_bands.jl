@@ -151,7 +151,6 @@ end
 _plot_counts(f::ZolotarevFourBands) = ntuple(b -> b==1 ? f.n :
     ceil(Int,_zolo_tiles(f,_zolo_normalize(f,f.endpoints[2b])) -
              _zolo_tiles(f,_zolo_normalize(f,f.endpoints[2b-1]))),4)
-_plot_description(::ZolotarevFourBands) = "Дробь Золотарёва · род 1"
 
 """Degree-three real Pick fraction with four active intervals and canonical genus five."""
 struct PickFourBands
@@ -229,7 +228,6 @@ function evaluate(f::PickFourBands,z::Number;method=:rational)
 end
 
 _plot_counts(::PickFourBands) = (1,1,1,1)
-_plot_description(::PickFourBands) = "Рациональная дробь степени 3 · род 5"
 
 """A four-band cubic with a simple tangency at the lower stop level, of genus four."""
 struct FoldedFourBands
@@ -320,4 +318,3 @@ function wall_values(f::Union{FoldedFourBands,PickFourBands},x::Real,b::Integer)
 end
 
 _plot_counts(::FoldedFourBands) = (2,1,1,1)
-_plot_description(::FoldedFourBands) = "Рациональная дробь степени 3 · род 4"

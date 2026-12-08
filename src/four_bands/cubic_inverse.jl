@@ -130,5 +130,4 @@ function evaluate(f::CubicFourBands,z::Number;method=:rational)
 end
 
 _plot_counts(::CubicFourBands) = (1,1,1,1)
-_plot_description(::CubicFourBands) = "Дробь степени 3 по восьми концам · род 5"
 _plot_amplitude(f::CubicFourBands) = (;mu=f.mu,log_mu=f.log_mu)

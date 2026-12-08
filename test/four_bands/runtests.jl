@@ -22,8 +22,12 @@ include("geometry.jl")
         @test occursin("Plotly.newPlot",html)
         @test !occursin(r"<script\s+src=",html)
         @test occursin("body{margin:0;background:#ffffff",html)
+        above_chart = first(split(html,"id=\"chart\"";limit=2))
+        @test !occursin(r"(?i)<h1\b|степен|род\s+\d|μ",above_chart)
         spec=StiefelFourBands._figure(m;samples=32)
         layout=spec["layout"]
+        @test !haskey(layout,"title")
+        @test (layout["xaxis"]["title"],layout["yaxis"]["title"]) == ("x","r(x)")
         @test layout["paper_bgcolor"] == layout["plot_bgcolor"] == "#ffffff"
         @test isempty(get(layout,"shapes",[]))
         @test Set(k for k in keys(layout) if occursin(r"^[xy]axis",k)) == Set(["xaxis","yaxis"])
