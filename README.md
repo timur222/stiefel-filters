@@ -36,7 +36,9 @@ julia --project=. examples/three_bands/save_bounded_function.jl
 julia --project=. examples/three_bands/save_bounded_function.jl 12 -3 -1.08 -1 1 1.05 2.4 3 1 2 --plot filter-010.png
 ```
 
-Доступны `--xrange MIN MAX`, `--yrange MIN MAX`, `--log-x`, а также экспорт SVG и PDF через расширение файла. Число плиток с каждой стороны определяется по узлам решения. Узел в бесконечности увеличивает высоту полуленты и уменьшает степень числителя. В Julia функции `response(f,x)`, `welding_coordinate(f,z)` и `welding_slits(f)` дают значение дроби, конформную координату при `imag(z) > 0` и начала горизонтальных разрезов. Фильтр `f` создаётся вызовом `three_band_filter(n, left, pass, right; weights=(wL,wC,wR))`. [Вычислительный модуль](src/three_bands/bounded_half_strip.jl).
+Доступны `--xrange MIN MAX`, `--yrange MIN MAX`, `--log-x`, а также экспорт SVG и PDF через расширение файла. Скрипт решает `p = floor(n/4)` уравнений равенства соседних максимумов взвешенной ошибки для `p` свободных узлов. Числа плиток слева и справа получаются подсчётом узлов каждого знака. Свободный узел в бесконечности увеличивает высоту полуленты и уменьшает степень числителя. При любой степени начала разрезов лежат на двух общих вертикалях, с возможным исключением для трёх разрезов. [Уравнения и доказательство, §6 PDF](docs/three_bands/bounded-010-welding.pdf#page=6).
+
+В Julia функции `response(f,x)`, `welding_coordinate(f,z)` и `welding_slits(f)` дают значение дроби, конформную координату при `imag(z) > 0` и начала горизонтальных разрезов. Фильтр `f` создаётся вызовом `three_band_filter(n, left, pass, right; weights=(wL,wC,wR))`. [Вычислительный модуль](src/three_bands/bounded_half_strip.jl).
 
 ## Рациональная функция на трёх полосах
 
