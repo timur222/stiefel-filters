@@ -5,6 +5,8 @@ include("explicit_weighted.jl")
 end
 using .CircleContactReference.StiefelFourBands
 using LinearAlgebra, Printf
+include("../../src/three_bands/circle_welding.jl")
+using .CircleWelding
 const CW = StiefelFourBands
 
 # x=(1+sn(K(2s-1),k))/2, with K'/K=2L. At L>8, the k² correction
@@ -31,30 +33,6 @@ function circle_geometry(n,m)
     end
     (;L,a,blocks,gamma,tiles=(m,n-m))
 end
-
-function circle_maps(g,p,N)
-    isodd(N) && N>2p+1 || error("use an odd sample count greater than 2p+1")
-    modes=-(N÷2):(N÷2)
-    t=2π .* collect(modes) ./ N
-    gamma=g.gamma.(t)
-    A=zeros(N,2p+1)
-    target=zeros(N)
-    for (row,r) in enumerate(modes)
-        weight=sqrt(max(1,abs(r)))
-        for j in 0:p
-            # The imaginary parts cancel by reflection in the real axis.
-            A[row,j+1]=weight*sum(cos.(j.*gamma.-r.*t))/N
-        end
-        -p<=r<0 && (A[row,p+1-r]=-weight)
-        r==1 && (target[row]=weight)
-    end
-    coeff=A\target
-    (;inside=coeff[1:p+1],outside=coeff[p+2:end])
-end
-
-# Common additive shift makes the image of the centre of the first disk zero.
-inner(F,u)=u*evalpoly(u,@view F.inside[2:end])
-outer(F,v)=v-F.inside[1]+evalpoly(inv(v),F.outside)/v
 
 # Near infinity store the small root of J(u)=x rather than forming x.
 function corner_root(k,a,side)
