@@ -48,6 +48,9 @@ end
     end
     ymin,ymax = bands["layout"]["yaxis"]["range"]
     @test 0 < ymin < 1 < ymax && all(t -> all(y -> ymin <= y <= ymax,t["y"]),bands["data"])
+    manual = fig(bands=[2,4],yrange=(-2,3))
+    @test manual["layout"]["yaxis"]["range"] == [-2.0,3.0]
+    @test manual["data"] == bands["data"]
 
     parts = fig(xranges=[(-0.2,-0.1),(-0.8,-0.4),(-0.6,-0.3)])
     @test intervals(parts) == [(-0.8,-0.3),(-0.2,-0.1)]
@@ -70,6 +73,33 @@ end
     @test_throws ArgumentError fig(bands=[1],xranges=[(0.01,0.02)])
     @test_throws ArgumentError fig(xranges=[(1,1)])
     @test_throws ArgumentError fig(xranges=[(0,Inf)])
+end
+
+@testset "Explicit vertical limits in gaps and at poles" begin
+    f = pick_fourbands(.8im)
+    fig(;kwargs...) = StiefelFourBands._figure(f;samples=16,kwargs...)
+    # This branch is well outside the automatic vertical window. Keep points on
+    # both sides of the requested window so the renderer can clip the curve.
+    offset = fig(xranges=[(8,9)],yrange=[8.1,8.2])
+    @test offset["layout"]["yaxis"]["range"] == [8.1,8.2]
+    branch = only(offset["data"])
+    @test branch["y"] == [x-1/(x+1)-1/(x-1) for x in branch["x"]]
+    @test first(branch["y"]) < 8.1 < 8.2 < last(branch["y"])
+
+    for logx in (false,true)
+        window = logx ? log10.((0.94,1.07)) : (0.94,1.07)
+        wide = fig(;xranges=[window],yrange=(-1000,1000),logx)
+        @test wide["layout"]["yaxis"]["range"] == [-1000.0,1000.0]
+        curve = only(wide["data"])
+        ts = logx ? curve["customdata"] : curve["x"]
+        logx && @test ts ≈ exp10.(curve["x"])
+        i = only(findall(isnothing,curve["y"]))
+        @test ts[i-1] < 1 < ts[i+1]
+        @test curve["y"][i-1] > 0 > curve["y"][i+1]
+    end
+    for bad in ((1.0,), (0.0,1.0,2.0), (1,1), (2,1), (-Inf,1), (0,NaN))
+        @test_throws ArgumentError fig(yrange=bad)
+    end
 end
 
 @testset "Plot r(10^x) against the base-ten exponent" begin

@@ -41,6 +41,14 @@ _plot_counts(f::FilterModel) = (f.n,f.m1,f.m2-f.m1,f.n-f.m2)
 _plot_target(model,b) = b==1 ? -1 : 1
 _plot_description(f::FilterModel) = "Род 3 · уровни разрезов $(f.m1) и $(f.m2)"
 
+function _plot_range(bounds, option)
+    length(bounds) == 2 || throw(ArgumentError("$option needs two endpoints"))
+    lo, hi = Float64.(bounds)
+    isfinite(lo) && isfinite(hi) && lo < hi ||
+        throw(ArgumentError("$option requires finite endpoints with MIN < MAX"))
+    (lo,hi)
+end
+
 function _plot_segments(e, bands, xranges; logx=false)
     nband = length(e) ÷ 2
     if !isnothing(bands) && (isempty(bands) || !all(b -> b isa Integer && 1 <= b <= nband, bands))
@@ -48,11 +56,7 @@ function _plot_segments(e, bands, xranges; logx=false)
     end
     windows = Tuple{Float64,Float64}[]
     for r in xranges
-        length(r) == 2 || throw(ArgumentError("an x range needs two endpoints"))
-        left, right = Float64.(r)
-        isfinite(left) && isfinite(right) && left < right ||
-            throw(ArgumentError("an x range must have finite endpoints with LEFT < RIGHT"))
-        push!(windows, (left,right))
+        push!(windows, _plot_range(r,"--xrange"))
     end
     # Clip windows in the displayed coordinate, keeping the original band numbering.
     edges = logx ? [t > 0 ? log10(t) : -Inf for t in e] : e
@@ -110,7 +114,32 @@ function _log_plot_arguments(xs, e, interval)
     ts
 end
 
-function _figure(model; samples=241, bands=nothing, xranges=(), logx=false)
+function _gap_value(model,t,cutoff)
+    try
+        y = real(evaluate(model,t).direct)
+        isfinite(y) && abs(y) <= cutoff ? y : nothing
+    catch err
+        err isa DomainError || rethrow()
+        nothing
+    end
+end
+
+function _split_gap_poles!(model,xs,ts,ys,logx,cutoff)
+    for i in length(ys):-1:2
+        a, b = ys[i-1], ys[i]
+        (isnothing(a) || isnothing(b)) && continue
+        (signbit(a) != signbit(b) && max(abs(a),abs(b)) > cutoff) || continue
+        # Probe a large sign change before joining the samples across a possible pole.
+        t = ts[i-1]/2 + ts[i]/2
+        mid = _gap_value(model,t,Inf)
+        !isnothing(mid) && min(a,b) <= mid <= max(a,b) && continue
+        insert!(xs,i,logx ? log10(t) : t)
+        logx && insert!(ts,i,t)
+        insert!(ys,i,nothing)
+    end
+end
+
+function _figure(model; samples=241, bands=nothing, xranges=(), logx=false, yrange=nothing)
     samples >= 16 || throw(ArgumentError("at least 16 samples per band are required"))
     e = model.endpoints
     segments = _plot_segments(e,bands,xranges;logx)
@@ -118,12 +147,14 @@ function _figure(model; samples=241, bands=nothing, xranges=(), logx=false)
     traces = Dict[]
     amplitude = _plot_amplitude(model)
     limit = 1.15 + 1.5*amplitude.mu
-    yrange = [-limit,limit]
-    if selected && all(s -> s.band > 0, segments)
+    ymin, ymax = -limit, limit
+    if !isnothing(yrange)
+        ymin, ymax = _plot_range(yrange,"--yrange")
+    elseif selected && all(s -> s.band > 0, segments)
         target = _plot_target(model,first(segments).band)
         margin = 1.15*amplitude.mu
         if all(s -> _plot_target(model,s.band) == target, segments) && target-margin < target < target+margin
-            yrange = [target-margin,target+margin]
+            ymin, ymax = target-margin, target+margin
         end
     end
     μtext = amplitude.mu>0 ? @sprintf("μ ≈ %.5g",amplitude.mu) : @sprintf("log μ ≈ %.5g",amplitude.log_mu)
@@ -137,7 +168,7 @@ function _figure(model; samples=241, bands=nothing, xranges=(), logx=false)
     name = logx ? "r(10ˣ)" : "r(x)"
     layout["xaxis"]=merge(axis,Dict("title"=>logx ? "x = log₁₀(t)" : "x","nticks"=>8))
     (selected || logx) && (layout["xaxis"]["range"] = [first(segments).left,last(segments).right])
-    layout["yaxis"]=merge(axis,Dict("title"=>name,"range"=>yrange,"nticks"=>7))
+    layout["yaxis"]=merge(axis,Dict("title"=>name,"range"=>[ymin,ymax],"nticks"=>7))
     counts = _plot_counts(model)
     for part in segments
         xs = _plot_nodes(part.left,part.right,samples)
@@ -145,16 +176,10 @@ function _figure(model; samples=241, bands=nothing, xranges=(), logx=false)
         arguments = logx ? ts : nothing
         b = part.band
         if b == 0
-            # Break the curve where a pole or an off-screen value interrupts a gap.
-            ys = map(ts) do t
-                try
-                    y = real(evaluate(model,t).direct)
-                    abs(y) <= 1.4*limit ? y : nothing
-                catch err
-                    err isa DomainError || rethrow()
-                    nothing
-                end
-            end
+            # With explicit limits let the renderer clip both ends of each branch.
+            cutoff = isnothing(yrange) ? 1.4*limit : Inf
+            ys = Union{Nothing,Float64}[_gap_value(model,t,cutoff) for t in ts]
+            isnothing(yrange) || _split_gap_poles!(model,xs,ts,ys,logx,1.4*limit)
             trace = _direct_trace(xs,ys,name;arguments)
             trace["line"]["width"] = 1.4
             trace["opacity"] = 0.78
@@ -171,9 +196,9 @@ function _figure(model; samples=241, bands=nothing, xranges=(), logx=false)
     Dict("data"=>traces,"layout"=>layout)
 end
 
-"""Plot r(x), or r(10^x) with logx=true. xranges gives intervals of the displayed x coordinate."""
-function plot_filter(path, model; samples=241, bands=nothing, xranges=(), logx=false)
-    _write_plot_html(path,model,_figure(model;samples,bands,xranges,logx))
+"""Plot r(x), or r(10^x) with logx=true. xranges selects displayed x intervals and yrange=(min,max) sets the vertical limits."""
+function plot_filter(path, model; samples=241, bands=nothing, xranges=(), logx=false, yrange=nothing)
+    _write_plot_html(path,model,_figure(model;samples,bands,xranges,logx,yrange))
 end
 
 function _write_plot_html(path, model, figure)
