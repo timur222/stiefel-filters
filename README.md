@@ -106,6 +106,8 @@ julia --project=. bin/fourbands.jl polygon 9 0.35 0.2 0.4 --levels 2 4 --log-x -
 julia --project=. bin/fourbands.jl polygon 9 0.35 0.2 0.4 --levels 2 4 --log-x --xrange -0.5 0 --yrange 0.9994 1.0006 --plot filter-9-zoom.png
 ```
 
+Для `polygon 10 0.9 0.6 0.6 --levels 3 4` с параметрами `--log-x --xrange -30 0 --yrange 0.5 1.5` кривая входит в окно при `x ≈ −5.53`, где `r(10^x) = 0.5`. При меньших `x` значение дроби лежит ниже выбранного диапазона. [График степени 10](docs/four_bands/filter-3-100-log.png).
+
 Из корня репозитория выполните:
 
 ```sh

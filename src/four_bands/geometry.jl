@@ -47,29 +47,51 @@ function _check_endpoints(e)
         throw(ArgumentError("expected eight finite, strictly increasing endpoints"))
 end
 
-"""Moments of 1,x,x² against dx/|y| on interval i; optional angle limits."""
+"""Integrate 1, x and x² against dx/|y| on interval i between the angles lo and hi."""
 function moments(e, i, order=128, lo=0.0, hi=π)
+    hi < lo && return -moments(e,i,order,hi,lo)
     nodes, weights = _gauss(order)
     a, b = e[i], e[i+1]
-    mid, half = (Float64(lo)+Float64(hi))/2, (Float64(hi)-Float64(lo))/2
+    width = b-a
+    left_gap = i > 1 ? a-e[i-1] : Inf
+    right_gap = i+1 < length(e) ? e[i+2]-b : Inf
+    isfinite(width) && width > 0 && left_gap > 0 && right_gap > 0 ||
+        throw(GeometryError("SC quadrature requires distinct ordered prevertices and a finite interval width"))
+    lo, hi = Float64(lo), Float64(hi)
     sums = zeros(3)
     correction = zeros(3)
-    @inbounds for k in eachindex(nodes)
-        angle = mid + half*nodes[k]
-        x = a + (b-a)*cos(angle/2)^2
-        product = 1.0
-        for j in eachindex(e)
-            if j != i && j != i+1
-                product *= abs(x-e[j])
+    # Measure the angle from the nearer endpoint. An exterior branch point
+    # at distance g introduces a scale 2√(g/width). Resolve that scale first,
+    # then increase the panel width with the distance from the endpoint.
+    for (from_left,gap,start,stop) in ((false,right_gap,lo,min(hi,π/2)),
+                                       (true,left_gap,π-hi,min(π-lo,π/2)))
+        scale = 2*sqrt(gap)/sqrt(width)
+        while start < stop
+            edge = min(stop,start + 2*max(start,scale))
+            half = (edge-start)/2
+            mid = start+half
+            @inbounds for k in eachindex(nodes)
+                d = width*sin((mid+half*nodes[k])/2)^2
+                x = from_left ? a+d : b-d
+                da, db = from_left ? (d,width-d) : (width-d,d)
+                # Form distances as positive sums even when x rounds to an endpoint.
+                product = 1.0
+                for j in 1:i-1
+                    product *= (a-e[j])+da
+                end
+                for j in i+2:length(e)
+                    product *= (e[j]-b)+db
+                end
+                v = half*weights[k]/sqrt(product)
+                for j in 1:3
+                    increment = v - correction[j]
+                    next = sums[j]+increment
+                    correction[j] = (next-sums[j])-increment
+                    sums[j] = next
+                    v *= x
+                end
             end
-        end
-        v = half*weights[k]/sqrt(product)
-        for j in 1:3
-            increment = v - correction[j]
-            next = sums[j]+increment
-            correction[j] = (next-sums[j])-increment
-            sums[j] = next
-            v *= x
+            start = edge
         end
     end
     sums
