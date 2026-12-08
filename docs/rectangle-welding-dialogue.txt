@@ -1464,3 +1464,22 @@ julia --project=. bin/fourbands.jl polygon 9 0.35 0.2 0.4 --levels 2 4 --log-x -
 
 Без `--xrange` и `--bands` график этого фильтра начинается при аргументе около `0.00197` — в десять раз меньше наименьшей положительной границы полос.
 
+[Пользователь]
+а добавь сюда --yrange еще
+
+[Codex]
+Добавлю в `fourbands.jl` параметр `--yrange MIN MAX`, чтобы можно было задать границы по вертикали и для `r(x)`, и для `r(10^x)`. Проверю на вашем примере степени 9.
+
+[Codex]
+На готовом PNG с `--yrange 0.9994 1.0006` видны колебания около единицы на четвёртой полосе. В HTML проверил и обычную шкалу по `x`: заданные границы по `y` действуют даже при выборе отдельной полосы.
+
+[Codex]
+Добавил `--yrange MIN MAX` в `fourbands.jl` и выложил на GitHub. Параметр задаёт границы по вертикали и работает вместе с `--log-x`, `--xrange` и `--bands`.
+
+```bash
+git pull --ff-only
+julia --project=. bin/fourbands.jl polygon 9 0.35 0.2 0.4 --levels 2 4 --log-x --xrange -0.5 0 --yrange 0.9994 1.0006 --plot filter-9-zoom.png
+```
+
+В этом примере по вертикали показан интервал `[0.9994, 1.0006]`, поэтому видны колебания `r(10^x)` около единицы на четвёртой полосе. [Открыть готовый PNG](https://raw.githubusercontent.com/timur222/stiefel-filters/dde01d57c2bd55aa18b46a9b9fca6b67a695b164/docs/four_bands/four-bands-2-2-5-yrange.png).
+
