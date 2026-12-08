@@ -4,7 +4,9 @@ using LinearAlgebra
 
 export two_band_filter, response, turning_points
 
-struct TwoBandFilter{T<:AbstractFloat}
+abstract type AbstractHalfStripFilter end
+
+struct TwoBandFilter{T<:AbstractFloat} <: AbstractHalfStripFilter
     degree::Int
     stop::NTuple{2,Float64}
     pass::NTuple{2,Float64}
@@ -19,6 +21,9 @@ struct TwoBandFilter{T<:AbstractFloat}
     error_lower::BigFloat
     error_upper::BigFloat
 end
+
+bands(f::TwoBandFilter) = (f.stop, f.pass)
+orientation(f::TwoBandFilter) = f.direction
 
 function interval(bounds)
     length(bounds) == 2 || throw(ArgumentError("each band needs two endpoints"))
@@ -224,12 +229,12 @@ function response_from_log(f, logabsS)
 end
 
 """Evaluate the real response on either band, in the gap, or on an exterior ray."""
-function response(f::TwoBandFilter, x::Real)
+function response(f::AbstractHalfStripFilter, x::Real)
     isnan(x) && throw(DomainError(x))
     in_working_precision(f) do
         f.degree == 0 && return response_from_log(f, zero(f.c))
         isinf(x) && return zero(f.c)
-        t = f.direction*oftype(f.c,x)
+        t = orientation(f)*oftype(f.c,x)
         if f.c <= t <= f.d
             (t == f.c || t == f.d) && return response_from_log(f, zero(f.c))
             phi = pass_phase(f, sqrt(t-f.c), sqrt(f.d-t))
@@ -240,29 +245,41 @@ function response(f::TwoBandFilter, x::Real)
     end
 end
 
-"""All real turning points, with the four band endpoints, for sampling the plotted curve."""
-function turning_points(f::TwoBandFilter)
+"""All finite real turning points and band endpoints for sampling the plotted curve."""
+function turning_points(f::AbstractHalfStripFilter)
     in_working_precision(() -> _turning_points(f), f)
 end
 
-function _turning_points(f)
-    points = [(oftype(f.c,x), response(f,x)) for x in (f.stop..., f.pass...)]
-    f.degree == 0 && return sort!(points)
-    # Each zero/pole pair of the Blaschke product gives one real zero of R.
-    physical(y) = f.direction*(f.c + ((f.d-f.c)*exp(2y))*exp(2y)/expm1(4y))
-    append!(points, [(physical(v), 0.0) for v in f.nodes])
+function exterior_argument(f, y)
+    q = exp(-2abs(y))
+    offset = ((f.d-f.c)*q)*q/(-expm1(-4abs(y)))
+    orientation(f)*(y < 0 ? f.c-offset : f.d+offset)
+end
+
+function exterior_peaks(f::TwoBandFilter)
     if !isempty(f.nodes)
         # The stationary point between the last node and infinity can be
         # outside the prescribed stop band. Include it on the full real graph.
         lastpeak = bisect(t -> slope(t, f.nodes, f.k) > 0, last(f.nodes), zero(f.c))
-        for y in [f.peaks[2:end-1]; lastpeak]
-            push!(points, (physical(y), response_from_log(f, logcosh(potential(y, f.nodes, f.k)))))
-        end
+        return [f.peaks[2:end-1]; lastpeak]
+    end
+    empty(f.nodes)
+end
+
+function _turning_points(f)
+    points = [(oftype(f.c,x), response(f,x)) for band in bands(f) for x in band]
+    f.degree == 0 && return sort!(points)
+    for v in f.nodes
+        iszero(v) || push!(points, (exterior_argument(f,v), zero(f.c)))
+    end
+    for y in exterior_peaks(f)
+        push!(points, (exterior_argument(f,y), response_from_log(f, logcosh(potential(y, f.nodes, f.k)))))
     end
     # Invert phase in v = log(sqrt((x-c)/(d-x))). The brackets cover the
     # first and last half-period even for a cluster extremely close to c.
-    vmax = log(oftype(f.c,2)*f.degree)
-    vmin = 2minimum(f.nodes; init=zero(f.c)) - vmax
+    margin = log(oftype(f.c,2)*f.degree)
+    vmin = 2minimum(f.nodes; init=zero(f.c)) - margin
+    vmax = 2maximum(f.nodes; init=zero(f.c)) + margin
     phase(v) = v < 0 ? pass_phase(f,exp(v),one(v)) : pass_phase(f,one(v),exp(-v))
     steps = 64 + phase_bits(f.loglambda)
     for j in 1:f.degree-1
@@ -271,7 +288,7 @@ function _turning_points(f)
         q = exp(-abs(v))
         offset = ((f.d-f.c)*q)*q/(1+q*q)
         t = v < 0 ? f.c + offset : f.d - offset
-        push!(points, (f.direction*t, isodd(j) ? 1.0 : response_from_log(f,0.0)))
+        push!(points, (orientation(f)*t, isodd(j) ? 1.0 : response_from_log(f,0.0)))
     end
     sort!(points; by=first)
 end

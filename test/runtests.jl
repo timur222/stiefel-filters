@@ -9,3 +9,4 @@ end
 include("four_bands/runtests.jl")
 include("three_bands/oscillating_threebands.jl")
 include("two_bands/half_strip.jl")
+include("three_bands/bounded_half_strip.jl")
