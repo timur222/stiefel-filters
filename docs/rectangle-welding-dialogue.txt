@@ -1770,3 +1770,19 @@ julia --project=. examples/three_bands/verify_welded_disk.jl
 
 Для примера степени 8 при 24 модах расхождение с независимым алгебраическим значением внутри полуленты составило \(3{,}5\cdot10^{-17}\). На двух швах расхождение между вычислениями по разным адресам составило \(3{,}3\cdot10^{-16}\) и \(5{,}6\cdot10^{-17}\). Эти числа получены в Float64. [Переписка сохранена дословно](https://github.com/timur222/stiefel-filters/blob/main/docs/rectangle-welding-dialogue.txt).
 
+[Пользователь]
+я не виже никакой blob папки. Ты же раньше в какое-то другое место клал
+
+[Codex]
+Проверю путь в ветке `main` и дам прямую ссылку на PDF и команду для терминала.
+
+[Codex]
+Файл лежит в `docs/three_bands/welded-polygon-to-disk.pdf`, в той же папке, что и прежние `phi-proof.pdf` и `partial-rectangle-welding.pdf`. Слово `blob` GitHub добавляет в веб-ссылку для просмотра файла. [Скачать PDF напрямую](https://raw.githubusercontent.com/timur222/stiefel-filters/main/docs/three_bands/welded-polygon-to-disk.pdf) · [Открыть папку на GitHub](https://github.com/timur222/stiefel-filters/tree/main/docs/three_bands).
+
+Чтобы увидеть файл у себя, выполни из корня репозитория на ветке `main`
+
+```sh
+git pull --ff-only
+ls -lh docs/three_bands/welded-polygon-to-disk.pdf
+```
+
