@@ -4,9 +4,10 @@ using .StiefelFourBands
 using Printf
 
 const USAGE = """
-Julia four-band filter
+Julia multiband filter
   julia --project=. bin/fourbands.jl demo [options]
   julia --project=. bin/fourbands.jl polygon N T H1 H2 --levels M1 M2 [options]
+  julia --project=. bin/fourbands.jl slits N T [--left LEVEL DEPTH]... [--right LEVEL DEPTH]... [options]
   julia --project=. bin/fourbands.jl cross N1 N2 T H [--level M | --levels M1 M2] [options]
   julia --project=. bin/fourbands.jl cross-solve N X1 X2 X3 X4 X5 X6 X7 X8 [--counts C1 C2 C3 C4] [options]
   julia --project=. bin/fourbands.jl solve N E0 E1 E2 E3 E4 E5 E6 E7 [options]
@@ -23,13 +24,20 @@ Julia four-band filter
                       With --xrange, show only the parts of these bands inside the x ranges
   --save PATH         Save compact filter parameters as TOML
   --at RE IM          Evaluate both fractions, repeatable
-  --method METHOD     sc or theta for genus 3, sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
+  --method METHOD     theta for slits. Other families use sc or theta for genus 3,
+                      sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
   --genus 1|2|3|5     Family for solve with prescribed endpoints (default 3)
   --levels M1 M2      Slit levels from the bottom, 0 < M1 < M2 < N (required for polygon)
                       T is the tile height; H1 and H2 are slit-tip abscissas in (-1,1)
   --sides S1 S2       Fix trim sides, above or below
-  --order N           Quadrature order for synthesis (default 128)
+  --order N           Numerical order (slits tries 32, 64, 128 by default, others use 128)
   --samples N         Number of samples per visible band or gap segment (default 241)
+
+Slits in a rectangle of width 2 and height N*T
+  --left LEVEL DEPTH  Cut from the left edge at height LEVEL*T
+  --right LEVEL DEPTH Cut from the right edge at height LEVEL*T
+                      Repeat in any order. LEVEL is an integer from 1 to N-1.
+                      DEPTH is a length in (0,2). Opposing depths must sum to less than 2.
 
 Alternating targets (+1,-1,+1,-1)
   cross               Glue two rectangles of heights N1*T and N2*T along left slits
@@ -48,9 +56,12 @@ function run(args)
     input=copy(args)
     poparg()=isempty(input) ? throw(ArgumentError("missing argument; use --help")) : popfirst!(input)
     command=poparg()
-    command in ("demo","solve","polygon","cross","cross-solve","load","periods") ||
-        throw(ArgumentError("expected demo, solve, polygon, cross, cross-solve, load, or periods"))
-    degree=command in ("solve","polygon","cross-solve") ? parse(Int,poparg()) : 3
+    command in ("demo","solve","polygon","slits","cross","cross-solve","load","periods") ||
+        throw(ArgumentError("expected demo, solve, polygon, slits, cross, cross-solve, load, or periods"))
+    degree=command in ("solve","polygon","slits","cross-solve") ? parse(Int,poparg()) : 3
+    tile_height = command=="slits" ? parse(Float64,poparg()) : nothing
+    left = Tuple{Int,Float64}[]
+    right = Tuple{Int,Float64}[]
     polygon = command=="polygon" ? (parse(Float64,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     crossed = command=="cross" ? (parse(Int,poparg()),parse(Int,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     endpoints=command in ("solve","cross-solve") ? [parse(Float64,poparg()) for _ in 1:8] :
@@ -58,7 +69,7 @@ function run(args)
     source=command in ("load","periods") ? poparg() : nothing
     plotpath="four-bands.html"; savepath=nothing; levels=nothing; sides=nothing
     counts=nothing
-    genus=3; order=128; method=nothing; points=ComplexF64[]; samples=241
+    genus=3; order=command=="slits" ? nothing : 128; method=nothing; points=ComplexF64[]; samples=241
     bands = Int[]
     xranges = Tuple{Float64,Float64}[]
     logx = false
@@ -91,8 +102,11 @@ function run(args)
         elseif opt=="--method"
             method=Symbol(poparg())
             method in (:theta,:sc,:elliptic,:rational) || throw(ArgumentError("expected --method theta, sc, elliptic or rational"))
+        elseif opt in ("--left","--right")
+            command=="slits" || throw(ArgumentError("$opt applies only to slits"))
+            push!(opt=="--left" ? left : right, (parse(Int,poparg()),parse(Float64,poparg())))
         elseif opt=="--sides"
-            command in ("cross","cross-solve") && throw(ArgumentError("--sides does not apply to $command"))
+            command in ("cross","cross-solve","slits") && throw(ArgumentError("--sides does not apply to $command"))
             sides=(Symbol(poparg()),Symbol(poparg()))
         elseif opt=="--genus"
             command=="solve" || throw(ArgumentError("--genus applies to solve; period files specify their own genus"))
@@ -106,6 +120,7 @@ function run(args)
             throw(ArgumentError("--level applies only to cross"))
         elseif opt=="--levels"
             command=="cross-solve" && throw(ArgumentError("use --counts C1 C2 C3 C4 for cross-solve"))
+            command=="slits" && throw(ArgumentError("use --left or --right followed by LEVEL DEPTH for slits"))
             levels=(parse(Int,poparg()),parse(Int,poparg()))
         elseif opt=="--counts"
             command=="cross-solve" || throw(ArgumentError("--counts applies only to cross-solve"))
@@ -131,6 +146,9 @@ function run(args)
     elseif command=="polygon"
         isnothing(levels) && throw(ArgumentError("polygon requires --levels M1 M2"))
         solve_polygon(degree,levels...,polygon...;order,sides=something(sides,(:above,:above)))
+    elseif command=="slits"
+        isnothing(method) || method==:theta || throw(ArgumentError("slits supports only --method theta"))
+        slit_filter(degree,tile_height;left,right,order)
     elseif command=="cross"
         isnothing(levels) ? crossed_fourbands(crossed...;order) : crossed_fourbands(crossed...;levels,order)
     elseif command=="cross-solve"
@@ -156,6 +174,10 @@ function run(args)
         println("genus=3   cross (+1,-1,+1,-1)   N1=",model.n1,"   N2=",model.n2,
                 "   T=",model.T,"   H=",model.h,"   levels=",model.levels)
         println("checks: ",model.diagnostics)
+    elseif model isa SlitFilter
+        println("genus=",source_genus(model),"   slits   left=",model.left,
+                "   right=",model.right,"   order=",model.order)
+        println("checks: ",model.diagnostics)
     elseif model isa PaperFilter
         println("genus=2   m=",model.m,"   Ω = ",model.omega)
     elseif model isa ZolotarevFourBands
@@ -167,16 +189,18 @@ function run(args)
     end
     @printf("n=%d   τ=%.13gi   μ=%.13g   log μ=%.13g\n",model.n,model.T,c.mu,c.log_mu)
     println("endpoints: ",model.endpoints)
-    genus3 = model isa Union{FilterModel,CrossedFourBands}
-    methods = genus3 ? (:sc,:theta) : model isa PaperFilter ? (:sc,) : model isa ZolotarevFourBands ? (:elliptic,) : (:rational,)
+    has_curve = model isa Union{FilterModel,CrossedFourBands}
+    methods = model isa SlitFilter ? (:theta,) : has_curve ? (:sc,:theta) :
+              model isa PaperFilter ? (:sc,) : model isa ZolotarevFourBands ? (:elliptic,) : (:rational,)
     isnothing(method) && (method = first(methods))
-    method in methods || throw(ArgumentError("evaluation methods for this genus: $methods"))
-    savepath!==nothing && !genus3 && throw(ArgumentError("compact --save is for genus 3; reuse the input TOML or endpoint arguments for this genus"))
+    method in methods || throw(ArgumentError("evaluation methods for this filter: $methods"))
+    savepath!==nothing && !(has_curve || model isa SlitFilter) &&
+        throw(ArgumentError("compact --save supports genus 3 and slits"))
     source!==nothing && savepath!==nothing && command=="periods" && abspath(source)==abspath(savepath) &&
         throw(ArgumentError("saved filter would overwrite the input periods"))
-    curve = method==:theta && any(z->!isreal(z),points) ? ThetaCurve(model.geom) : nothing
+    curve = has_curve && method==:theta && any(z->!isreal(z),points) ? ThetaCurve(model.geom) : nothing
     for z in points
-        v=method==:theta ? evaluate(model,z;method,curve) : evaluate(model,z;method)
+        v=isnothing(curve) ? evaluate(model,z;method) : evaluate(model,z;method,curve)
         println("x=",z,"   r=",v.direct,"   r*=",v.reciprocal)
     end
     (; plotpath, savepath, model, samples, bands=isempty(bands) ? nothing : bands, xranges, logx, yrange)

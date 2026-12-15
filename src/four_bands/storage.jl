@@ -21,11 +21,40 @@ function save_filter(path, model::CrossedFourBands)
     path
 end
 
+"""Store the physical slits and a copy of the resulting band endpoints."""
+function save_filter(path, model::SlitFilter)
+    # Keep levels as TOML integers even though depths are floating point.
+    rows(side) = [Any[m,depth] for (m,depth) in side]
+    data = Dict("format_version"=>1, "family"=>"slits", "n"=>model.n,
+                "T"=>model.T, "order"=>model.order, "left"=>rows(model.left),
+                "right"=>rows(model.right), "endpoints"=>model.endpoints)
+    open(io->TOML.print(io, data; sorted=true), path, "w")
+    path
+end
+
+function _load_slit_filter(d)
+    function cuts(key)
+        rows = d[key]
+        rows isa AbstractVector && all(r -> r isa AbstractVector && length(r)==2 &&
+            r[1] isa Int && r[2] isa Real && !(r[2] isa Bool), rows) ||
+            throw(ArgumentError("expected [integer level, depth] pairs in $key"))
+        Tuple{Int,Float64}[(r[1],r[2]) for r in rows]
+    end
+    f = slit_filter(d["n"],d["T"];left=cuts("left"),right=cuts("right"),order=d["order"])
+    e = d["endpoints"]
+    e isa AbstractVector && length(e)==length(f.endpoints) &&
+        all(x->x isa Real && !(x isa Bool) && isfinite(x),e) &&
+        all(isapprox.(e,f.endpoints;rtol=1e-9,atol=64eps(Float64))) ||
+        throw(ArgumentError("saved endpoints disagree with the reconstructed slit filter"))
+    f
+end
+
 """Rebuild a saved Julia filter and recheck its geometry."""
 function load_filter(path)
     d = TOML.parsefile(path)
     get(d,"format_version",0)==1 || throw(ArgumentError("unrecognized filter format"))
     family = get(d,"family","polygon")
+    family == "slits" && return _load_slit_filter(d)
     if family == "cross"
         d["n"] == d["n1"] + d["n2"] || throw(ArgumentError("inconsistent degree for crossed filter"))
         return _restore_crossed(d["e"],d["endpoints"],d["n1"],d["n2"],d["T"],d["h"],

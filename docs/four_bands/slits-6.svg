@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="612" viewBox="0 0 810 612" role="img" aria-labelledby="title description">
+  <title id="title">Прямоугольник с четырьмя горизонтальными разрезами</title>
+  <desc id="description">Шесть плиток, уровни 3 и 5 слева, 2 и 4 справа. Стрелками показан порядок рабочих полос на вещественной оси.</desc>
+  <rect width="810" height="612" fill="white"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#1e3348" font-size="17">
+    <g font-size="19" font-weight="bold" text-anchor="middle">
+      <text x="147" y="38" fill="#6752a2">Цель −1</text>
+      <text x="651" y="38" fill="#006f8e">Цель +1</text>
+    </g>
+    <rect x="280" y="72" width="240" height="468" stroke="#607586" stroke-width="2" fill="#f3f8fc"/>
+    <path d="M280 150H520 M280 228H520 M280 306H520 M280 384H520 M280 462H520" fill="none" stroke="#95abba" stroke-dasharray="6 6"/>
+    <path d="M280 72V145 M280 155V301 M280 311V540" stroke="#6752a2" stroke-width="6"/>
+    <path d="M520 72V223 M520 233V379 M520 389V540" stroke="#006f8e" stroke-width="6"/>
+    <g stroke="#c15314" fill="#c15314" stroke-width="4">
+      <path d="M278 150H316 M278 306H322 M522 228H466 M522 384H478"/>
+      <circle cx="316" cy="150" r="3"/><circle cx="322" cy="306" r="3"/>
+      <circle cx="466" cy="228" r="3"/><circle cx="478" cy="384" r="3"/>
+    </g>
+    <g font-weight="bold" font-size="21" text-anchor="middle">
+      <g fill="#6752a2"><text x="147" y="118">E₁ ↓</text><text x="147" y="235">E₂ ↓</text><text x="147" y="430">E₃ ↓</text></g>
+      <g fill="#006f8e"><text x="651" y="469">E₄ ↑</text><text x="651" y="313">E₅ ↑</text><text x="651" y="157">E₆ ↑</text></g>
+    </g>
+    <g text-anchor="end">
+      <text x="255" y="78">6T</text><text x="255" y="156">5T</text><text x="255" y="312">3T</text><text x="255" y="546">0</text>
+    </g>
+    <text x="544" y="234">4T</text><text x="544" y="390">2T</text>
+    <g fill="#a4410c"><text x="327" y="141">0.30</text><text x="333" y="297">0.35</text>
+      <text x="413" y="219">0.45</text><text x="425" y="375">0.35</text></g>
+    <g text-anchor="middle"><text x="280" y="570">−1</text><text x="520" y="570">1</text><text x="400" y="598">T = 0.65</text></g>
+  </g>
+</svg>
