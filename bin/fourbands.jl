@@ -2,12 +2,15 @@
 include("../src/four_bands/StiefelFourBands.jl")
 using .StiefelFourBands
 using Printf
+using TOML
 
 const USAGE = """
 Julia multiband filter
   julia --project=. bin/fourbands.jl demo [options]
   julia --project=. bin/fourbands.jl polygon N T H1 H2 --levels M1 M2 [options]
   julia --project=. bin/fourbands.jl slits N T [--left LEVEL DEPTH]... [--right LEVEL DEPTH]... [options]
+  julia --project=. bin/fourbands.jl jacobian N T [--left LEVEL DEPTH]... [--right LEVEL DEPTH]... [--map RE IM]...
+  julia --project=. bin/fourbands.jl jacobian periods.toml [--bank above|below] [--map RE IM]...
   julia --project=. bin/fourbands.jl cross N1 N2 T H [--level M | --levels M1 M2] [options]
   julia --project=. bin/fourbands.jl cross-solve N X1 X2 X3 X4 X5 X6 X7 X8 [--counts C1 C2 C3 C4] [options]
   julia --project=. bin/fourbands.jl solve N E0 E1 E2 E3 E4 E5 E6 E7 [options]
@@ -38,6 +41,9 @@ Slits in a rectangle of width 2 and height N*T
   --right LEVEL DEPTH Cut from the right edge at height LEVEL*T
                       Repeat in any order. LEVEL is an integer from 1 to N-1.
                       DEPTH is a length in (0,2). Opposing depths must sum to less than 2.
+  --map RE IM         Compute X(w) by genus-g Riemann theta functions (repeatable)
+  --bank above|below  Choose the slit bank for following --map queries (default above)
+  --save-periods PATH Save the marked matrix for the standalone jacobian command
 
 Alternating targets (+1,-1,+1,-1)
   cross               Glue two rectangles of heights N1*T and N2*T along left slits
@@ -48,6 +54,22 @@ Alternating targets (+1,-1,+1,-1)
   --counts C1 C2 C3 C4  Tile counts on the four bands with C1+C3 = C2+C4 = N
 """
 
+function map_report(c,queries,matrixpath)
+    println("genus=",source_genus(c),"   q=",c.direction,"   Ω=",c.omega)
+    println("tips=",c.tips,"   checks=",c.diagnostics)
+    for (w,bank) in queries
+        a = riemann_projection(c,w;bank,details=true)
+        println("w=",w,"   bank=",bank,"   X(w)=",a.x,"   AJ residual=",a.locus_error,
+                "   coordinate residual=",a.coordinate_error)
+    end
+    if !isnothing(matrixpath)
+        d=Dict("omega"=>collect.(eachrow(c.omega)),"direction"=>c.direction)
+        open(io->TOML.print(io,d;sorted=true),matrixpath,"w")
+        println("Jacobian TOML: ",matrixpath)
+    end
+    nothing
+end
+
 function run(args)
     if isempty(args) || first(args) in ("-h","--help")
         print(USAGE)
@@ -56,17 +78,21 @@ function run(args)
     input=copy(args)
     poparg()=isempty(input) ? throw(ArgumentError("missing argument; use --help")) : popfirst!(input)
     command=poparg()
-    command in ("demo","solve","polygon","slits","cross","cross-solve","load","periods") ||
-        throw(ArgumentError("expected demo, solve, polygon, slits, cross, cross-solve, load, or periods"))
-    degree=command in ("solve","polygon","slits","cross-solve") ? parse(Int,poparg()) : 3
-    tile_height = command=="slits" ? parse(Float64,poparg()) : nothing
+    command in ("demo","solve","polygon","slits","jacobian","cross","cross-solve","load","periods") ||
+        throw(ArgumentError("expected demo, solve, polygon, slits, jacobian, cross, cross-solve, load, or periods"))
+    from_dimensions = command=="jacobian" && !isempty(input) && !isnothing(tryparse(Int,first(input)))
+    degree=from_dimensions || command in ("solve","polygon","slits","cross-solve") ? parse(Int,poparg()) : 3
+    tile_height = command=="slits" || from_dimensions ? parse(Float64,poparg()) : nothing
     left = Tuple{Int,Float64}[]
     right = Tuple{Int,Float64}[]
     polygon = command=="polygon" ? (parse(Float64,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     crossed = command=="cross" ? (parse(Int,poparg()),parse(Int,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     endpoints=command in ("solve","cross-solve") ? [parse(Float64,poparg()) for _ in 1:8] :
                                   [-1.,0.,.10525,.10772,.35397,.37827,.94801,1.]
-    source=command in ("load","periods") ? poparg() : nothing
+    source=!from_dimensions && command in ("load","periods","jacobian") ? poparg() : nothing
+    queries=Tuple{ComplexF64,Symbol}[]
+    bank=:above
+    matrixpath=nothing
     plotpath="four-bands.html"; savepath=nothing; levels=nothing; sides=nothing
     counts=nothing
     genus=3; order=command=="slits" ? nothing : 128; method=nothing; points=ComplexF64[]; samples=241
@@ -76,6 +102,10 @@ function run(args)
     yrange = nothing
     while !isempty(input)
         opt=poparg()
+        if command=="jacobian" && !(opt in ("--map","--bank"))
+            from_dimensions && opt in ("--left","--right","--save-periods") ||
+                throw(ArgumentError("unexpected option $opt for jacobian"))
+        end
         command=="periods" && opt in ("--sides","--levels") && throw(ArgumentError("set slit levels and sides in the period file"))
         if command=="load" && opt in ("--levels","--sides","--order")
             throw(ArgumentError("$opt applies to synthesis only"))
@@ -99,11 +129,18 @@ function run(args)
             savepath=poparg()
         elseif opt=="--at"
             push!(points,complex(parse(Float64,poparg()),parse(Float64,poparg())))
+        elseif opt=="--map"
+            push!(queries,(complex(parse(Float64,poparg()),parse(Float64,poparg())),bank))
+        elseif opt=="--bank"
+            bank=Symbol(poparg())
+            bank in (:above,:below) || throw(ArgumentError("--bank expects above or below"))
+        elseif opt=="--save-periods"
+            matrixpath=poparg()
         elseif opt=="--method"
             method=Symbol(poparg())
             method in (:theta,:sc,:elliptic,:rational) || throw(ArgumentError("expected --method theta, sc, elliptic or rational"))
         elseif opt in ("--left","--right")
-            command=="slits" || throw(ArgumentError("$opt applies only to slits"))
+            command=="slits" || from_dimensions || throw(ArgumentError("$opt requires a slit rectangle"))
             push!(opt=="--left" ? left : right, (parse(Int,poparg()),parse(Float64,poparg())))
         elseif opt=="--sides"
             command in ("cross","cross-solve","slits") && throw(ArgumentError("--sides does not apply to $command"))
@@ -133,6 +170,23 @@ function run(args)
         else
             throw(ArgumentError("unknown option $opt"))
         end
+    end
+    if from_dimensions
+        return map_report(riemann_surface(degree,tile_height;left,right),queries,matrixpath)
+    elseif command=="jacobian"
+        d=TOML.parsefile(source)
+        Set(keys(d))==Set(["omega","direction"]) ||
+            throw(ArgumentError("jacobian expects a TOML file with omega and direction"))
+        rows=d["omega"]
+        rows isa Vector && !isempty(rows) &&
+            all(row->row isa Vector && length(row)==length(rows) &&
+                all(t->t isa Real && !(t isa Bool),row),rows) &&
+            d["direction"] isa Int || throw(ArgumentError("invalid omega or direction"))
+        return map_report(riemann_surface(reduce(vcat,permutedims.(rows)),d["direction"]),queries,nothing)
+    end
+    if !isnothing(matrixpath)
+        any(p->!isnothing(p) && abspath(p)==abspath(matrixpath),(plotpath,savepath,source)) &&
+            throw(ArgumentError("use a distinct path for the marked periods"))
     end
     samples >= 16 || throw(ArgumentError("--samples must be at least 16"))
     if savepath !== nothing && abspath(savepath)==abspath(plotpath)
@@ -189,6 +243,10 @@ function run(args)
     end
     @printf("n=%d   τ=%.13gi   μ=%.13g   log μ=%.13g\n",model.n,model.T,c.mu,c.log_mu)
     println("endpoints: ",model.endpoints)
+    if !isempty(queries) || !isnothing(matrixpath)
+        model isa SlitFilter || throw(ArgumentError("--map and --save-periods require a slit rectangle"))
+        map_report(riemann_surface(model),queries,matrixpath)
+    end
     has_curve = model isa Union{FilterModel,CrossedFourBands}
     methods = model isa SlitFilter ? (:theta,) : has_curve ? (:sc,:theta) :
               model isa PaperFilter ? (:sc,) : model isa ZolotarevFourBands ? (:elliptic,) : (:rational,)

@@ -5,6 +5,7 @@ using TOML
 
 export FilterModel, solve_polygon, synthesize, evaluate, wall_values, elliptic_constants,
        SlitFilter, slit_filter, slit_coordinate, slit_projection,
+       SlitSurface, riemann_surface, riemann_projection, hyperelliptic_report,
        CrossedFourBands, crossed_fourbands, synthesize_crossed,
        ThetaCurve, theta_coordinate, theta_controlled, riemann_constant_residual,
        θ, branch_characteristic, theta_digits,
@@ -26,6 +27,11 @@ include("paper_inverse.jl")
 include("period_input.jl")
 include("slit_theta.jl")
 include("slits.jl")
+include("slit_periods.jl")
+include("riemann_theta.jl")
+include("hyperelliptic.jl")
+include("riemann_slits.jl")
+include("slit_moduli.jl")
 include("crossed.jl")
 include("crossed_inverse.jl")
 include("other_bands.jl")

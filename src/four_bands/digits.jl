@@ -23,7 +23,7 @@ counterpart in the project's eight-point marking. Use explicit index lists
 for multi-digit branch labels, e.g. `(3,5,7,9,11)` in genus five.
 """
 function branch_characteristic(g::Integer, word)
-    1 <= g <= 5 || throw(ArgumentError("branch digit notation supports genera 1 to 5"))
+    g >= 1 && !(g isa Bool) || throw(ArgumentError("positive genus required"))
     a, b = zeros(Int,g), zeros(Int,g)
     for s in _branch_indices(word)
         s isa Integer && !(s isa Bool) && 1 <= s <= 2g+2 ||
@@ -154,7 +154,7 @@ function theta_digits(Pi::AbstractMatrix, word, z=zeros(size(Pi,1)); cutoff=noth
         cutoff isa Integer && !(cutoff isa Bool) && 1 <= cutoff <= 64 ||
             throw(ArgumentError("cutoff must be an integer in 1:64"))
         N = Int(cutoff)
-        (2N+1)^g<=12_000_000 || throw(ArgumentError("explicit theta cutoff exceeds the numerical work limit; omit cutoff for ellipsoid summation"))
+        g<=14 && (2N+1)^big(g)<=12_000_000 || throw(ArgumentError("explicit theta cutoff exceeds the numerical work limit; omit cutoff for ellipsoid summation"))
     end
     return _digit_sum(P, ComplexF64.(collect(z)), a, b, N, Val(g))
 end

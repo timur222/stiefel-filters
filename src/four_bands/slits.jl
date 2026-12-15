@@ -159,6 +159,20 @@ end
 # log|x/(1-x)|. Its sign branch is negative on the left and top.
 _slit_x(t,sign) = sign==1 ? inv(1+exp(-t)) : -inv(expm1(-t))
 
+function _slit_parameters(n,tau,left,right)
+    1<=n<2^53 && !(n isa Bool) || throw(ArgumentError("expected positive integer degree below 2^53"))
+    T = _period_tau(tau)
+    n = Int(n)
+    H = n*T
+    isfinite(H) || throw(ArgumentError("rectangle height must be finite"))
+    L,R = _slit_data(n,left),_slit_data(n,right)
+    lengths = Dict(L)
+    for (j,d) in R
+        get(lengths,j,0.)+d<2 || throw(ArgumentError("opposing slits at level $j touch or overlap"))
+    end
+    n,T,H,L,R
+end
+
 """
     slit_filter(n, T; left=[], right=[], order=nothing)
 
@@ -169,18 +183,9 @@ functions and order odd Chebyshev modes per slit. With order omitted, try
 32, 64 and 128 modes as needed. The left bands come first.
 """
 function slit_filter(n::Integer,tau;left=(),right=(),order=nothing)
-    1<=n<2^53 && !(n isa Bool) || throw(ArgumentError("expected positive integer degree below 2^53"))
+    n,T,H,L,R = _slit_parameters(n,tau,left,right)
     isnothing(order) || (order isa Int && order>=2) ||
         throw(ArgumentError("at least two odd modes per slit required"))
-    T = _period_tau(tau)
-    n = Int(n)
-    H = n*T
-    isfinite(H) || throw(ArgumentError("rectangle height must be finite"))
-    L,R = _slit_data(n,left),_slit_data(n,right)
-    lengths = Dict(L)
-    for (j,d) in R
-        get(lengths,j,0.)+d<2 || throw(ArgumentError("opposing slits at level $j touch or overlap"))
-    end
     cuts = [_Slit(s,j,j*T,-s*d) for (s,list) in ((-1,L),(1,R)) for (j,d) in list]
     p = something(order,32)
     layers,err = _slit_layers(cuts,H,p)
@@ -235,13 +240,16 @@ function wall_values(f::SlitFilter,x::Real,j::Integer)
 end
 
 """
-    slit_projection(f, w; bank=:above)
+    slit_projection(f, w; bank=:above, method=:green)
 
 Map a point of the closed slit rectangle to the normalized upper half-plane.
 At a slit, select the limit from increasing (:above) or decreasing (:below)
-imaginary parts. The two values agree at the tip.
+imaginary parts. The two values agree at the tip. Use method=:riemann for
+genus-g theta inversion, or reuse riemann_surface(f) for many evaluations.
 """
-function slit_projection(f::SlitFilter,w::Number;bank=:above)
+function slit_projection(f::SlitFilter,w::Number;bank=:above,method=:green)
+    method==:riemann && return riemann_projection(riemann_surface(f),w;bank)
+    method==:green || throw(ArgumentError("choose :green or :riemann"))
     H = f.n*f.T
     bank in (:above,:below) || throw(ArgumentError("choose :above or :below"))
     -1<=real(w)<=1 && 0<=imag(w)<=H || throw(ArgumentError("point outside rectangle"))
@@ -285,6 +293,7 @@ function slit_coordinate(f::SlitFilter,x::Number)
     isfinite(x) || throw(ArgumentError("finite argument required"))
     if isreal(x)
         t = Float64(real(x))
+        t == -1 && return complex(-1.,f.n*f.T)
         return _trace_at(0<=t<=1 ? f.positive : f.negative,_slit_real_log(t))
     end
     imag(x)<0 && return conj(slit_coordinate(f,conj(x)))

@@ -146,6 +146,17 @@ julia --project=. bin/fourbands.jl slits 6 0.65 --left 3 0.35 --left 5 0.30 --ri
 
 При `k` разрезах слева и `s` справа получается `k+1` полос с целью −1 и затем `s+1` полос с целью +1. Расчёт карты и дроби использует одномерные тета-функции Якоби и линейную систему на разрезах. Поддерживаются `--at RE IM`, `--bands`, `--xrange`, `--yrange`, `--log-x`, `--samples` и `load`. [Формулы и примеры](docs/four_bands/slits.md) · [График](docs/four_bands/slits-6.png) · [Параметры](data/four_bands/slits-6.toml)
 
+### Карта из прямоугольника в полуплоскость через тета-функции Римана
+
+Команда `jacobian` решает систему на матрицу периодов рода `g = 1+k+s` по заданным размерам, проверяет гиперэллиптичность и вычисляет `X(w)` в точках `--map RE IM`. Сохранённая матрица позволяет повторять расчёт без повторного решения системы на периоды.
+
+~~~sh
+julia --project=. bin/fourbands.jl jacobian 6 0.65 --left 3 0.35 --left 5 0.30 --right 2 0.35 --right 4 0.45 --map 0.13 0.38 --save-periods periods.toml
+julia --project=. bin/fourbands.jl jacobian periods.toml --map -0.825 1.95 --bank below --map -0.825 1.95
+~~~
+
+[Система на периоды, доказательство локализации в якобиане и формула карты](docs/four_bands/riemann-slits.md) · [Готовая матрица рода 5](data/four_bands/slits-6-jacobian.toml)
+
 ## Фильтр на четырёх полосах
 
 ### Чередующиеся цели +1, −1, +1, −1

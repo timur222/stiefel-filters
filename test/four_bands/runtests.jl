@@ -8,6 +8,7 @@ include("theta.jl")
 include("geometry.jl")
 include("crossed.jl")
 include("slits.jl")
+include("riemann_slits.jl")
 
 @testset "Reusable TOML and offline plot" begin
     E=[-1.,0.,.10525,.10772,.35397,.37827,.94801,1.]
