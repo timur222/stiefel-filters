@@ -38,7 +38,7 @@ source_genus(::Union{PickFourBands,CubicFourBands}) = 5
 
 _plot_amplitude(model)=elliptic_constants(model.T)
 _plot_counts(f::FilterModel) = (f.n,f.m1,f.m2-f.m1,f.n-f.m2)
-_plot_target(model,b) = b==1 ? -1 : 1
+_plot_target(model,b) = _wall_target(model,b)
 
 function _plot_range(bounds, option)
     length(bounds) == 2 || throw(ArgumentError("$option needs two endpoints"))

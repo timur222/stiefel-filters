@@ -142,10 +142,12 @@ function boundary_ripple(height::Real, T::Real, target::Integer=1)
     return _wall_ripple(phase,T,c,target)
 end
 
+_wall_target(model,b) = b==1 ? -1 : 1
+
 """Evaluate both fractions and their μ-scaled errors on maximal band 1…4."""
 function wall_values(model, x::Real, band::Integer)
     1 <= band <= 4 || throw(ArgumentError("band must be 1, 2, 3 or 4"))
-    _wall_values_at(height_tiles(model,x,band),model.T,band==1 ? -1 : 1)
+    _wall_values_at(height_tiles(model,x,band),model.T,_wall_target(model,band))
 end
 
 function _wall_values_at(tiles,T,target)
@@ -164,6 +166,11 @@ function _wall_values_at(tiles,T,target)
               height_tiles=tiles, method=:wall)
 end
 
+function _gap_level(m::FilterModel,x)
+    e = m.geom.e
+    x < e[1] || x > e[8] ? m.n : x < e[3] ? 0 : x < e[5] ? m.m1 : m.m2
+end
+
 """Evaluate both fractions, using :sc or :theta in either open half-plane."""
 function evaluate(model, z::Number; method=:sc, curve=nothing)
     method in (:sc,:theta) || throw(ArgumentError("method must be :sc or :theta"))
@@ -178,11 +185,14 @@ function evaluate(model, z::Number; method=:sc, curve=nothing)
         u = sc_coordinate(model, x)
         # A horizontal SC boundary sits on an integer height. Evaluate at
         # height zero, then use the exact integer parity for the swap.
-        level = x < e[1] || x > e[8] ? model.n :
-            x < e[3] ? 0 : x < e[5] ? model.m1 : model.m2
-        abs(real(u)) > 2e-12 || throw(DomainError(x,
-            isodd(level) ? "direct pole or unresolved SC abscissa" :
-                           "reciprocal pole or unresolved SC abscissa"))
+        level = _gap_level(model,x)
+        if abs(real(u)) <= 2e-12 && (model isa FilterModel || isodd(level))
+            throw(DomainError(x, isodd(level) ? "direct pole or unresolved SC abscissa" :
+                                                "reciprocal pole or unresolved SC abscissa"))
+        elseif iszero(real(u))
+            return (; direct=0.0, reciprocal=Inf, height_tiles=level, sc_abscissa=real(u),
+                      method=:horizontal)
+        end
         a,b = _pair(real(u), T, elliptic_constants(T))
         direct, reciprocal = isodd(level) ? (real(b),real(a)) : (real(a),real(b))
         return (; direct, reciprocal, height_tiles=level, sc_abscissa=real(u),
@@ -191,6 +201,8 @@ function evaluate(model, z::Number; method=:sc, curve=nothing)
     upper = complex(real(z), abs(imag(z)))
     u = if method == :theta
         localcurve = isnothing(curve) ? ThetaCurve(model.geom) : curve
+        localcurve.e == model.geom.e && localcurve.direction == last(_theta_map(model.geom)) ||
+            throw(ArgumentError("theta curve does not match the filter geometry"))
         theta_coordinate(localcurve, upper)
     else
         sc_coordinate(model, upper)

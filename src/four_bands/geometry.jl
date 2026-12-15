@@ -151,7 +151,7 @@ function _quad(f,a=0.,b=1.,tol=1e-12,depth=18)
     _quad(f,a,mid,tol/2,depth-1) + _quad(f,mid,b,tol/2,depth-1)
 end
 
-function _upper_coordinate(g,z)
+function _upper_coordinate(g,z,origin=1)
     base = g.e[3]
     function from_base(w,tol)
         delta = w-base
@@ -161,7 +161,7 @@ function _upper_coordinate(g,z)
         end
     end
     try
-        return 1+from_base(z,1e-12)
+        return origin+from_base(z,1e-12)
     catch err
         err isa GeometryError || rethrow()
     end
@@ -175,10 +175,10 @@ function _upper_coordinate(g,z)
             (b-a)*_poly(g.p,x)/prod(sqrt(x-e) for e in g.e)
         end
     end
-    1+from_base(a,1e-12/3)+segment(a,b)+segment(b,z)
+    origin+from_base(a,1e-12/3)+segment(a,b)+segment(b,z)
 end
 
-function _outer_abscissa(g,x)
+function _outer_abscissa(g,x,side=1)
     right = x > last(g.e)
     start, direction = right ? (last(g.e),1) : (first(g.e),-1)
     others = right ? view(g.e,1:length(g.e)-1) : view(g.e,2:length(g.e))
@@ -187,7 +187,7 @@ function _outer_abscissa(g,x)
     upper = t > 1 ? 1-1/(1+t) : t/(1+t)
     # Compactifying each outer ray by x=start±s(t/(1-t))² cancels the
     # endpoint singularity and gives a bounded integrand at infinity.
-    direction + _quad(0.,upper) do u
+    side*direction + _quad(0.,upper) do u
         v = 1-u
         d = direction*s*u^2
         xn = start*v^2+d

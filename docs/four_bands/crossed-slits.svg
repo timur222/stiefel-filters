@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="552" viewBox="0 0 960 552" role="img" aria-labelledby="title description">
+  <title id="title">Две пары склеиваемых берегов и четыре вертикальные стороны</title>
+  <desc id="description">У прямоугольников пять и четыре плитки. Разрезы слева проходят на высоте двух плиток. Оранжевые берега соединяют части второй полосы, фиолетовые берега соединяют части четвёртой.</desc>
+  <rect width="960" height="552" fill="#fff"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#20334a" font-size="18">
+    <g fill="#f3f8fc" stroke="#526982" stroke-width="2">
+      <rect x="140" y="78" width="240" height="372"/>
+      <rect x="600" y="152.4" width="240" height="297.6"/>
+    </g>
+    <path d="M140 152.4H380 M140 226.8H380 M140 301.2H380 M140 375.6H380
+             M600 226.8H840 M600 301.2H840 M600 375.6H840" stroke="#94a7ba" stroke-dasharray="6 6" fill="none"/>
+    <path d="M140 301.2H278 M600 301.2H738" stroke="#fff" stroke-width="14"/>
+    <g stroke-width="5" fill="none">
+      <path d="M380 78V450 M840 152.4V450" stroke="#006f8e"/>
+      <path d="M140 78V296H262L278 301.2 M600 450V306.4H722L738 301.2" stroke="#c15314"/>
+      <path d="M140 450V306.4H262L278 301.2 M600 152.4V296H722L738 301.2" stroke="#78429b"/>
+    </g>
+    <circle cx="278" cy="301.2" r="5" fill="#20334a"/>
+    <circle cx="738" cy="301.2" r="5" fill="#20334a"/>
+    <g text-anchor="middle" font-weight="bold" font-size="22">
+      <text x="260" y="49">R₁</text><text x="720" y="121">R₂</text>
+      <g fill="#006f8e"><text x="430" y="268">E₁ ↑</text><text x="890" y="305">E₃ ↑</text></g>
+      <g fill="#c15314"><text x="91" y="192">E₂ ↓</text><text x="551" y="379">E₂ ↓</text></g>
+      <g fill="#78429b"><text x="91" y="379">E₄ ↓</text><text x="551" y="228">E₄ ↓</text></g>
+    </g>
+    <g font-size="17" text-anchor="end">
+      <text x="121" y="84">5T</text><text x="121" y="307">2T</text><text x="121" y="456">0</text>
+      <text x="581" y="158">4T</text><text x="581" y="307">2T</text><text x="581" y="456">0</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="140" y="480">−1</text><text x="380" y="480">1</text>
+      <text x="600" y="480">−1</text><text x="840" y="480">1</text>
+      <text x="278" y="280">h</text><text x="738" y="280">h</text>
+      <text x="480" y="528">Совмещаем берега одного цвета. Стрелки показывают порядок обхода при росте x.</text>
+    </g>
+  </g>
+</svg>

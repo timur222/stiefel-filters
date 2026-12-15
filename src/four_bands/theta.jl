@@ -19,7 +19,13 @@ struct ThetaCurve
     coefficients::Matrix{Float64}
     branch_aj::Matrix{ComplexF64}
     cutoff::Int
+    origin::ComplexF64
+    direction::NTuple{3,Int}
 end
+
+_theta_map(g) = (1.0+0im, (1,0,0))
+ThetaCurve(e,omega,coefficients,branch_aj,cutoff) =
+    ThetaCurve(e,omega,coefficients,branch_aj,cutoff,1.0+0im,(1,0,0))
 
 """Build periods from the seven rows of actual gap and band moments."""
 function ThetaCurve(g; cutoff=nothing)
@@ -38,7 +44,7 @@ function ThetaCurve(g; cutoff=nothing)
     N = isnothing(cutoff) ? max(7, ceil(Int, 1 + sqrt(40/(π*λ)))) : cutoff
     N isa Integer && !(N isa Bool) && 1 <= N <= 64 ||
         throw(ArgumentError("theta cutoff must be between 1 and 64; check period conditioning"))
-    ThetaCurve(copy(g.e), Ω, inv(A), (BRANCH_BETA - im*BRANCH_ALPHA*Ω)/2, N)
+    ThetaCurve(copy(g.e), Ω, inv(A), (BRANCH_BETA - im*BRANCH_ALPHA*Ω)/2, N, _theta_map(g)...)
 end
 
 """Characteristic theta and its complex gradient at a reduced argument."""
@@ -180,7 +186,7 @@ function theta_coordinate(c::ThetaCurve, point::Number)
         z, t, at = next_z, next_t, next_x
         dt = min(1.7*dt, 1-t)
     end
-    return 1 + 4*(z[1]-c.branch_aj[3, 1])
+    return c.origin + 4sum(c.direction[j]*(z[j]-c.branch_aj[3,j]) for j in 1:3)
 end
 
 """An exact LDL test for a positive lower eigenvalue bound of the stored matrix."""
@@ -235,7 +241,7 @@ function theta_controlled(c::ThetaCurve, z, characteristic; tolerance=1e-12, sca
         value_tail = _theta_logtail(λ,d,N,logfactor)
         grad_tail = _theta_logtail(λ/2,d,N,logfactor) + log(gradfactor)
         if max(value_tail,grad_tail) <= log(tolerance)
-            localcurve = ThetaCurve(c.e,c.omega,c.coefficients,c.branch_aj,N)
+            localcurve = ThetaCurve(c.e,c.omega,c.coefficients,c.branch_aj,N,c.origin,c.direction)
             value, gradient = theta_value_gradient(localcurve,z,characteristic; scaled=scaled)
             return (; value, gradient, cutoff=N, lambda_lower=λ,
                       log_value_tail=value_tail, log_gradient_tail=grad_tail)

@@ -7,6 +7,8 @@ const USAGE = """
 Julia four-band filter
   julia --project=. bin/fourbands.jl demo [options]
   julia --project=. bin/fourbands.jl polygon N T H1 H2 --levels M1 M2 [options]
+  julia --project=. bin/fourbands.jl cross N1 N2 T H [--level M | --levels M1 M2] [options]
+  julia --project=. bin/fourbands.jl cross-solve N X1 X2 X3 X4 X5 X6 X7 X8 [--counts C1 C2 C3 C4] [options]
   julia --project=. bin/fourbands.jl solve N E0 E1 E2 E3 E4 E5 E6 E7 [options]
   julia --project=. bin/fourbands.jl load filter.toml [options]
 
@@ -22,12 +24,20 @@ Julia four-band filter
   --save PATH         Save compact filter parameters as TOML
   --at RE IM          Evaluate both fractions, repeatable
   --method METHOD     sc or theta for genus 3, sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
-  --genus 1|2|3|5        Family for solve with prescribed endpoints (default 3)
+  --genus 1|2|3|5     Family for solve with prescribed endpoints (default 3)
   --levels M1 M2      Slit levels from the bottom, 0 < M1 < M2 < N (required for polygon)
                       T is the tile height; H1 and H2 are slit-tip abscissas in (-1,1)
   --sides S1 S2       Fix trim sides, above or below
   --order N           Quadrature order for synthesis (default 128)
   --samples N         Number of samples per visible band or gap segment (default 241)
+
+Alternating targets (+1,-1,+1,-1)
+  cross               Glue two rectangles of heights N1*T and N2*T along left slits
+                      ending at H in (-1,1). The degree is N1+N2
+  --level M           Common slit level in tiles for cross (default min(N1,N2)/2)
+  --levels M1 M2      For cross, 0 < Mj < Nj with M1-M2 integral
+  cross-solve         Fit degree N to four bands with strictly increasing endpoints
+  --counts C1 C2 C3 C4  Tile counts on the four bands with C1+C3 = C2+C4 = N
 """
 
 function run(args)
@@ -38,13 +48,16 @@ function run(args)
     input=copy(args)
     poparg()=isempty(input) ? throw(ArgumentError("missing argument; use --help")) : popfirst!(input)
     command=poparg()
-    command in ("demo","solve","polygon","load","periods") || throw(ArgumentError("expected demo, solve, polygon, load, or periods"))
-    degree=command in ("solve","polygon") ? parse(Int,poparg()) : 3
+    command in ("demo","solve","polygon","cross","cross-solve","load","periods") ||
+        throw(ArgumentError("expected demo, solve, polygon, cross, cross-solve, load, or periods"))
+    degree=command in ("solve","polygon","cross-solve") ? parse(Int,poparg()) : 3
     polygon = command=="polygon" ? (parse(Float64,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
-    endpoints=command=="solve" ? [parse(Float64,poparg()) for _ in 1:8] :
+    crossed = command=="cross" ? (parse(Int,poparg()),parse(Int,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
+    endpoints=command in ("solve","cross-solve") ? [parse(Float64,poparg()) for _ in 1:8] :
                                   [-1.,0.,.10525,.10772,.35397,.37827,.94801,1.]
     source=command in ("load","periods") ? poparg() : nothing
     plotpath="four-bands.html"; savepath=nothing; levels=nothing; sides=nothing
+    counts=nothing
     genus=3; order=128; method=nothing; points=ComplexF64[]; samples=241
     bands = Int[]
     xranges = Tuple{Float64,Float64}[]
@@ -79,13 +92,25 @@ function run(args)
             method=Symbol(poparg())
             method in (:theta,:sc,:elliptic,:rational) || throw(ArgumentError("expected --method theta, sc, elliptic or rational"))
         elseif opt=="--sides"
+            command in ("cross","cross-solve") && throw(ArgumentError("--sides does not apply to $command"))
             sides=(Symbol(poparg()),Symbol(poparg()))
         elseif opt=="--genus"
             command=="solve" || throw(ArgumentError("--genus applies to solve; period files specify their own genus"))
             genus=parse(Int,poparg())
             genus in (1,2,3,5) || throw(ArgumentError("supported genera: 1, 2, 3 and 5"))
+        elseif command=="cross" && opt in ("--level","--levels")
+            isnothing(levels) || throw(ArgumentError("specify either --level M or --levels M1 M2 once"))
+            m1=parse(Float64,poparg())
+            levels=(m1,opt=="--level" ? m1 : parse(Float64,poparg()))
+        elseif opt=="--level"
+            throw(ArgumentError("--level applies only to cross"))
         elseif opt=="--levels"
+            command=="cross-solve" && throw(ArgumentError("use --counts C1 C2 C3 C4 for cross-solve"))
             levels=(parse(Int,poparg()),parse(Int,poparg()))
+        elseif opt=="--counts"
+            command=="cross-solve" || throw(ArgumentError("--counts applies only to cross-solve"))
+            isnothing(counts) || throw(ArgumentError("specify --counts only once"))
+            counts=Tuple(parse(Int,poparg()) for _ in 1:4)
         elseif opt=="--order"
             order=parse(Int,poparg())
         elseif opt=="--samples"
@@ -106,6 +131,10 @@ function run(args)
     elseif command=="polygon"
         isnothing(levels) && throw(ArgumentError("polygon requires --levels M1 M2"))
         solve_polygon(degree,levels...,polygon...;order,sides=something(sides,(:above,:above)))
+    elseif command=="cross"
+        isnothing(levels) ? crossed_fourbands(crossed...;order) : crossed_fourbands(crossed...;levels,order)
+    elseif command=="cross-solve"
+        synthesize_crossed(endpoints,degree;counts,order)
     elseif command=="load"
         load_filter(source)
     elseif genus==5
@@ -123,6 +152,10 @@ function run(args)
         println("genus=3   m=(",model.m1,", ",model.m2,")   trims=",model.trims,"   sides=",model.sides)
         command=="periods" && println("Ω = ",period_parameters(model).omega)
         println("checks: ",model.diagnostics)
+    elseif model isa CrossedFourBands
+        println("genus=3   cross (+1,-1,+1,-1)   N1=",model.n1,"   N2=",model.n2,
+                "   T=",model.T,"   H=",model.h,"   levels=",model.levels)
+        println("checks: ",model.diagnostics)
     elseif model isa PaperFilter
         println("genus=2   m=",model.m,"   Ω = ",model.omega)
     elseif model isa ZolotarevFourBands
@@ -134,12 +167,11 @@ function run(args)
     end
     @printf("n=%d   τ=%.13gi   μ=%.13g   log μ=%.13g\n",model.n,model.T,c.mu,c.log_mu)
     println("endpoints: ",model.endpoints)
-    if isnothing(method)
-        method = model isa ZolotarevFourBands ? :elliptic : model isa Union{PaperFilter,FilterModel} ? :sc : :rational
-    end
-    methods=model isa FilterModel ? (:theta,:sc) : model isa PaperFilter ? (:sc,) : model isa ZolotarevFourBands ? (:elliptic,) : (:rational,)
+    genus3 = model isa Union{FilterModel,CrossedFourBands}
+    methods = genus3 ? (:sc,:theta) : model isa PaperFilter ? (:sc,) : model isa ZolotarevFourBands ? (:elliptic,) : (:rational,)
+    isnothing(method) && (method = first(methods))
     method in methods || throw(ArgumentError("evaluation methods for this genus: $methods"))
-    savepath!==nothing && !(model isa FilterModel) && throw(ArgumentError("compact --save is for genus 3; reuse the input TOML or endpoint arguments for this genus"))
+    savepath!==nothing && !genus3 && throw(ArgumentError("compact --save is for genus 3; reuse the input TOML or endpoint arguments for this genus"))
     source!==nothing && savepath!==nothing && command=="periods" && abspath(source)==abspath(savepath) &&
         throw(ArgumentError("saved filter would overwrite the input periods"))
     curve = method==:theta && any(z->!isreal(z),points) ? ThetaCurve(model.geom) : nothing
