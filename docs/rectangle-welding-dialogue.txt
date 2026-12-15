@@ -2398,3 +2398,24 @@ julia --project=. bin/fourbands.jl cross-solve 8 -4 -3 -2 -1 1 2 3 4 --counts 4 
 
 [График для заданных отрезков](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/cross-bands.png) · [Описание параметров](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/crossed.md)
 
+[Пользователь]
+julia --project=. bin/fourbands.jl jacobian 6 0.65 --left 3 0.35 --left 5 0.30   --right 2 0.35 --right 4 0.45  --map 0.13 0.38 --save-periods periods.toml
+
+куда сохранится эта картинка?
+
+[Codex]
+Проверю в скрипте, что сохраняет `jacobian` и какой командой получить график с этими разрезами.
+
+[Codex]
+**Эта команда картинку не создаёт.** `jacobian` выводит в терминал значение X(0.13 + 0.38i) и сохраняет матрицу периодов в `periods.toml` в папке, из которой ты запустил Julia. Путь к этой папке покажет команда `pwd`.
+
+Чтобы получить **график дроби** с теми же разрезами, выполни
+
+```bash
+julia --project=. bin/fourbands.jl slits 6 0.65 --left 3 0.35 --left 5 0.30 --right 2 0.35 --right 4 0.45 --plot slits-6.png
+```
+
+Файл `slits-6.png` появится в той же папке. В репозитории уже есть [готовый график](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/slits-6.png) и [рисунок прямоугольника с разрезами](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/slits-6.svg).
+
+Здесь получится **шесть полос** со значениями −1, −1, −1, +1, +1, +1. Для четырёх чередующихся значений +1, −1, +1, −1 нужна команда `cross` из предыдущего примера.
+
