@@ -2334,3 +2334,67 @@ X(0.13+0.38i)\approx 0.00560391027+0.00270073377i.
 
 [Формулы и пример с шестью разрезами](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/riemann-slits.md). Для построения графика дроби команда `slits` по-прежнему использует одномерные тета-функции Якоби и функцию Грина.
 
+[Пользователь]
+а как мне скачать на компьютер прокт с гитхаба через терминал? Он же сейчас требует ssh ключ
+
+[Codex]
+Проверю, доступен ли `timur222/stiefel-filters` по HTTPS без авторизации, и дам команду для терминала.
+
+[Codex]
+Проверил — твой репозиторий публичный. **SSH-ключ не нужен**, если скачивать через HTTPS.
+
+Выполни в терминале:
+
+```bash
+git clone https://github.com/timur222/stiefel-filters.git
+cd stiefel-filters
+```
+
+Затем установи зависимости Julia:
+
+```bash
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
+
+### Если проект уже скачан через SSH
+
+Переключи его на HTTPS:
+
+```bash
+git remote set-url origin https://github.com/timur222/stiefel-filters.git
+git pull
+```
+
+Теперь каждый раз, когда я буду обновлять проект на GitHub, тебе достаточно будет выполнить внутри папки проекта:
+
+```bash
+git pull
+```
+
+Ни пароль, ни SSH-ключ для скачивания обновлений не потребуются.
+
+[Пользователь]
+а напомни, как нарисовать график для кусочно постоянной со значениями 1, -1, 1, -1?
+
+[Codex]
+Сверю команду для чередующихся значений с примером в репозитории и проверю, как задать разрезы и сохранить PNG.
+
+[Codex]
+Для значений **+1, −1, +1, −1** используй команду `cross`. Из папки `stiefel-filters` выполни
+
+```bash
+julia --project=. bin/fourbands.jl cross 5 4 0.62 0.15 --level 2 --save cross-9.toml --plot cross-9.png
+```
+
+В текущей папке появятся [график `cross-9.png`](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/cross-9.png) и параметры дроби `cross-9.toml`.
+
+Здесь `5` и `4` — числа плиток в двух прямоугольниках, поэтому степень дроби равна 9. Высота плитки равна `0.62`, оба разреза проходят на высоте `2 × 0.62 = 1.24`. Число `0.15` задаёт координату конца разреза, его длина равна `1.15`.
+
+**Если хочешь сам задать четыре отрезка**, используй `cross-solve`. Например, для отрезков [−4, −3], [−2, −1], [1, 2], [3, 4] и степени 8 выполни
+
+```bash
+julia --project=. bin/fourbands.jl cross-solve 8 -4 -3 -2 -1 1 2 3 4 --counts 4 4 4 4 --save bands.toml --plot bands.png
+```
+
+[График для заданных отрезков](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/cross-bands.png) · [Описание параметров](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/crossed.md)
+
