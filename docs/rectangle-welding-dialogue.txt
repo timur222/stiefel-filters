@@ -2480,3 +2480,37 @@ julia --project=. bin/fourbands.jl glue 6 0.65 \
 
 [Схема склеек](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/glued-13.svg) · [График](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/glued-13.png) · [Увеличенный фрагмент](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/glued-13-zoom.png) · [Формула развёртки и инструкция](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/glued.md)
 
+[Пользователь]
+julia --project=. bin/fourbands.jl glue 8 0.65   --glue-left 1 2 0.6 4 2   --glue-right 1 4 0.55 3 1   --glue-left 1 6 0.3 3 3 --sheet 2 --glue-right 1 2 0.35 2 2 --save glued-13.toml --save-periods periods.toml --plot glued-13.png
+ArgumentError: slit level outside sheet 4
+
+что не так?
+
+[Codex]
+Проверю уровни на всех листах и запущу исправленную команду. В ней есть ещё один разрез на границе листа, который программа пока не успела проверить.
+
+[Codex]
+Причина в последних двух числах каждой склейки. Это число плиток нового листа и уровень разреза на нём. Замены `3 3` → `3 2` и `2 2` → `2 1` прошли проверку геометрии. Ещё один нюанс — `--sheet 2` не меняет родительский лист для `--glue-right`. Его задаёт первое число после флага.
+
+[Codex]
+После исправления получается 5 листов, 10 полос и степень 20. Поэтому в команде я назову файлы `glued-20`, чтобы не перезаписать пример степени 13. Полный расчёт для рода 9 ещё идёт.
+
+[Codex]
+**На листах 4 и 5 разрез попал на границу прямоугольника.** Последние два числа после `--glue-left` или `--glue-right` задают число плиток нового листа `N` и уровень разреза `K`. Нужно `0 < K < N`.
+
+- На листе 4 ты указал `3 3`. Я выбрал `3 2`.
+- На листе 5 ты указал `2 2`. Я выбрал `2 1`.
+
+Я запустил исправленную команду и получил [график дроби степени 20 на десяти полосах](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/glued-20.png).
+
+```bash
+julia --project=. bin/fourbands.jl glue 8 0.65 \
+  --glue-left 1 2 0.6 4 2 \
+  --glue-right 1 4 0.55 3 1 \
+  --glue-left 1 6 0.3 3 2 \
+  --glue-right 1 2 0.35 2 1 \
+  --save glued-20.toml --save-periods periods-20.toml --plot glued-20.png
+```
+
+Здесь все четыре листа присоединяются к листу 1. **Если последний лист ты хотел присоединить к листу 2**, замени последнюю склейку на `--glue-right 2 2 0.35 2 1`. Родительский лист задаёт первое число после `--glue-right`. Параметр `--sheet 2` действует только на `--left`, `--right` и `--map`.
+
