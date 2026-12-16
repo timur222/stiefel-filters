@@ -1,6 +1,6 @@
 name = "tiles"
 version = "0.1.0"
-defaultTargets = ["RectangleEdges", "CornerObstruction"]
+defaultTargets = ["RectangleEdges", "CornerObstruction", "ThetaLocus", "EllipticTile"]
 
 [[require]]
 name = "mathlib"
@@ -72,3 +72,12 @@ name = "EuclideanRectangle"
 
 [[lean_lib]]
 name = "RectangleEdges"
+
+[[lean_lib]]
+name = "ThetaLocus"
+
+[[lean_lib]]
+name = "ThetaProjection"
+
+[[lean_lib]]
+name = "EllipticTile"

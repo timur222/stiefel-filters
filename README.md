@@ -172,6 +172,8 @@ julia --project=. bin/fourbands.jl glue 6 0.65 \
 
 [Формулы и команды](docs/four_bands/glued.md) · [Схема склеек](docs/four_bands/glued-13.svg) · [График](docs/four_bands/glued-13.png) · [Увеличенный фрагмент](docs/four_bands/glued-13-zoom.png)
 
+[Доказательство тета-представления для общей склейки](lean/theta-representation.md) даёт обе карты, условия на периоды и пример степени 3. [Проверка формул на Julia](tools/diagnostics/check_theta_lift.jl) использует функции проекта для тета-рядов и обращения в якобиане.
+
 ## Фильтр на четырёх полосах
 
 ### Чередующиеся цели +1, −1, +1, −1
