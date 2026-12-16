@@ -1,6 +1,6 @@
 name = "tiles"
 version = "0.1.0"
-defaultTargets = ["TileGluing", "CornerObstruction"]
+defaultTargets = ["RationalTiles", "CornerObstruction"]
 
 [[require]]
 name = "mathlib"
@@ -21,3 +21,18 @@ name = "RegularCover"
 
 [[lean_lib]]
 name = "RegularConformal"
+
+[[lean_lib]]
+name = "FibreCount"
+
+[[lean_lib]]
+name = "SphereChart"
+
+[[lean_lib]]
+name = "SphereReflection"
+
+[[lean_lib]]
+name = "SphereFraction"
+
+[[lean_lib]]
+name = "RationalTiles"
