@@ -1,6 +1,11 @@
 #!/usr/bin/env julia
 include("../src/four_bands/StiefelFourBands.jl")
-using .StiefelFourBands
+
+module FourBandsCLI
+# Avoid compiling every solver when dispatching a single command. This setting
+# applies only to the CLI. The numerical module above keeps normal optimization.
+Base.Experimental.@compiler_options infer=no optimize=0
+using ..StiefelFourBands
 using Printf
 using TOML
 
@@ -9,8 +14,9 @@ Julia multiband filter
   julia --project=. bin/fourbands.jl demo [options]
   julia --project=. bin/fourbands.jl polygon N T H1 H2 --levels M1 M2 [options]
   julia --project=. bin/fourbands.jl slits N T [--left LEVEL DEPTH]... [--right LEVEL DEPTH]... [options]
-  julia --project=. bin/fourbands.jl jacobian N T [--left LEVEL DEPTH]... [--right LEVEL DEPTH]... [--map RE IM]...
-  julia --project=. bin/fourbands.jl jacobian periods.toml [--bank above|below] [--map RE IM]...
+  julia --project=. bin/fourbands.jl glue N T [--glue-left P M D N_CHILD K]... [--glue-right P M D N_CHILD K]... [options]
+  julia --project=. bin/fourbands.jl jacobian N T [slits and gluing options] [--map RE IM]... [--save-periods PATH]
+  julia --project=. bin/fourbands.jl jacobian periods.toml [--sheet I] [--bank above|below] [--map RE IM]...
   julia --project=. bin/fourbands.jl cross N1 N2 T H [--level M | --levels M1 M2] [options]
   julia --project=. bin/fourbands.jl cross-solve N X1 X2 X3 X4 X5 X6 X7 X8 [--counts C1 C2 C3 C4] [options]
   julia --project=. bin/fourbands.jl solve N E0 E1 E2 E3 E4 E5 E6 E7 [options]
@@ -27,13 +33,13 @@ Julia multiband filter
                       With --xrange, show only the parts of these bands inside the x ranges
   --save PATH         Save compact filter parameters as TOML
   --at RE IM          Evaluate both fractions, repeatable
-  --method METHOD     theta for slits. Other families use sc or theta for genus 3,
+  --method METHOD     theta for slits and glue. Other families use sc or theta for genus 3,
                       sc for genus 2, elliptic for genus 1, rational for genera 4 and 5
   --genus 1|2|3|5     Family for solve with prescribed endpoints (default 3)
   --levels M1 M2      Slit levels from the bottom, 0 < M1 < M2 < N (required for polygon)
                       T is the tile height; H1 and H2 are slit-tip abscissas in (-1,1)
   --sides S1 S2       Fix trim sides, above or below
-  --order N           Numerical order (slits tries 32, 64, 128 by default, others use 128)
+  --order N           Numerical order (automatic for slits, glue and glued jacobian)
   --samples N         Number of samples per visible band or gap segment (default 241)
 
 Slits in a rectangle of width 2 and height N*T
@@ -43,7 +49,26 @@ Slits in a rectangle of width 2 and height N*T
                       DEPTH is a length in (0,2). Opposing depths must sum to less than 2.
   --map RE IM         Compute X(w) by genus-g Riemann theta functions (repeatable)
   --bank above|below  Choose the slit bank for following --map queries (default above)
-  --save-periods PATH Save the marked matrix for the standalone jacobian command
+  --save-periods PATH Save the marked periods for later use with jacobian
+  jacobian            Report periods and requested X(w) values without plotting
+
+Glued rectangles (glue, slits or jacobian with N T)
+  --glue-left  P M D N_CHILD K
+  --glue-right P M D N_CHILD K
+                      Attach a new rectangle with N_CHILD tiles to existing sheet P.
+                      Cross the banks on the chosen side at levels M on P and K on
+                      the new sheet, both of depth D. M and K must be interior
+                      levels in tiles, with M-K integral. Repeat for more sheets.
+                      Sheet 1 has N tiles. New sheets are numbered 2, 3, ... in order.
+                      The degree is the total tile count over all sheets.
+  --sheet I           Select a sheet for following --left, --right and --map options
+                      (default 1). Gluing does not change it. Also valid with a
+                      saved glued filter or a saved set of glued periods.
+  julia --project=. bin/fourbands.jl glue 6 0.65 \\
+      --glue-left 1 2 0.6 4 2 --glue-right 1 4 0.55 3 1 \\
+      --left 5 0.3 --sheet 2 --right 1 0.35 --plot glued.png
+  julia --project=. bin/fourbands.jl jacobian 4 0.65 --glue-left 1 2 0.6 3 2 \\
+      --right 1 0.3 --sheet 2 --map 0.13 0.38 --save-periods glued-periods.toml
 
 Alternating targets (+1,-1,+1,-1)
   cross               Glue two rectangles of heights N1*T and N2*T along left slits
@@ -55,16 +80,27 @@ Alternating targets (+1,-1,+1,-1)
 """
 
 function map_report(c,queries,matrixpath)
-    println("genus=",source_genus(c),"   q=",c.direction,"   Ω=",c.omega)
-    println("tips=",c.tips,"   checks=",c.diagnostics)
-    for (w,bank) in queries
-        a = riemann_projection(c,w;bank,details=true)
+    if c isa SlitSurface
+        println("genus=",source_genus(c),"   q=",c.direction,"   Ω=",c.omega)
+        println("tips=",c.tips,"   checks=",c.diagnostics)
+    else
+        println("genus=",source_genus(c),"   direction=",c.direction,"   Ω=",c.omega)
+        println("sizes=",c.sizes,"   checks=",c.diagnostics)
+    end
+    for (i,w,bank) in queries
+        a = c isa SlitSurface ? riemann_projection(c,w;bank,details=true) :
+                               riemann_projection(c,i,w;bank,details=true)
+        c isa SlitSurface || print("sheet=",i,"   ")
         println("w=",w,"   bank=",bank,"   X(w)=",a.x,"   AJ residual=",a.locus_error,
                 "   coordinate residual=",a.coordinate_error)
     end
     if !isnothing(matrixpath)
-        d=Dict("omega"=>collect.(eachrow(c.omega)),"direction"=>c.direction)
-        open(io->TOML.print(io,d;sorted=true),matrixpath,"w")
+        if c isa SlitSurface
+            d=Dict("omega"=>collect.(eachrow(c.omega)),"direction"=>c.direction)
+            open(io->TOML.print(io,d;sorted=true),matrixpath,"w")
+        else
+            save_glued_periods(matrixpath,c)
+        end
         println("Jacobian TOML: ",matrixpath)
     end
     nothing
@@ -78,32 +114,35 @@ function run(args)
     input=copy(args)
     poparg()=isempty(input) ? throw(ArgumentError("missing argument; use --help")) : popfirst!(input)
     command=poparg()
-    command in ("demo","solve","polygon","slits","jacobian","cross","cross-solve","load","periods") ||
-        throw(ArgumentError("expected demo, solve, polygon, slits, jacobian, cross, cross-solve, load, or periods"))
+    command in ("demo","solve","polygon","slits","glue","jacobian","cross","cross-solve","load","periods") ||
+        throw(ArgumentError("expected demo, solve, polygon, slits, glue, jacobian, cross, cross-solve, load, or periods"))
     from_dimensions = command=="jacobian" && !isempty(input) && !isnothing(tryparse(Int,first(input)))
-    degree=from_dimensions || command in ("solve","polygon","slits","cross-solve") ? parse(Int,poparg()) : 3
-    tile_height = command=="slits" || from_dimensions ? parse(Float64,poparg()) : nothing
-    left = Tuple{Int,Float64}[]
-    right = Tuple{Int,Float64}[]
+    slit_command = command in ("slits","glue")
+    degree=from_dimensions || slit_command || command in ("solve","polygon","cross-solve") ? parse(Int,poparg()) : 3
+    tile_height = slit_command || from_dimensions ? parse(Float64,poparg()) : nothing
+    glues = StiefelFourBands._GlueSpec[]
+    cuts = StiefelFourBands._CutSpec[]
+    sheet = 1
+    max_sheet = 0
     polygon = command=="polygon" ? (parse(Float64,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     crossed = command=="cross" ? (parse(Int,poparg()),parse(Int,poparg()),parse(Float64,poparg()),parse(Float64,poparg())) : nothing
     endpoints=command in ("solve","cross-solve") ? [parse(Float64,poparg()) for _ in 1:8] :
                                   [-1.,0.,.10525,.10772,.35397,.37827,.94801,1.]
     source=!from_dimensions && command in ("load","periods","jacobian") ? poparg() : nothing
-    queries=Tuple{ComplexF64,Symbol}[]
+    queries=Tuple{Int,ComplexF64,Symbol}[]
     bank=:above
     matrixpath=nothing
     plotpath="four-bands.html"; savepath=nothing; levels=nothing; sides=nothing
     counts=nothing
-    genus=3; order=command=="slits" ? nothing : 128; method=nothing; points=ComplexF64[]; samples=241
+    genus=3; order=slit_command || from_dimensions ? nothing : 128; method=nothing; points=ComplexF64[]; samples=241
     bands = Int[]
     xranges = Tuple{Float64,Float64}[]
     logx = false
     yrange = nothing
     while !isempty(input)
         opt=poparg()
-        if command=="jacobian" && !(opt in ("--map","--bank"))
-            from_dimensions && opt in ("--left","--right","--save-periods") ||
+        if command=="jacobian" && !(opt in ("--map","--bank","--sheet"))
+            from_dimensions && opt in ("--left","--right","--glue-left","--glue-right","--order","--save-periods") ||
                 throw(ArgumentError("unexpected option $opt for jacobian"))
         end
         command=="periods" && opt in ("--sides","--levels") && throw(ArgumentError("set slit levels and sides in the period file"))
@@ -130,7 +169,7 @@ function run(args)
         elseif opt=="--at"
             push!(points,complex(parse(Float64,poparg()),parse(Float64,poparg())))
         elseif opt=="--map"
-            push!(queries,(complex(parse(Float64,poparg()),parse(Float64,poparg())),bank))
+            push!(queries,(sheet,complex(parse(Float64,poparg()),parse(Float64,poparg())),bank))
         elseif opt=="--bank"
             bank=Symbol(poparg())
             bank in (:above,:below) || throw(ArgumentError("--bank expects above or below"))
@@ -140,10 +179,20 @@ function run(args)
             method=Symbol(poparg())
             method in (:theta,:sc,:elliptic,:rational) || throw(ArgumentError("expected --method theta, sc, elliptic or rational"))
         elseif opt in ("--left","--right")
-            command=="slits" || from_dimensions || throw(ArgumentError("$opt requires a slit rectangle"))
-            push!(opt=="--left" ? left : right, (parse(Int,poparg()),parse(Float64,poparg())))
+            slit_command || from_dimensions || throw(ArgumentError("$opt requires a slit rectangle"))
+            push!(cuts,(sheet,opt=="--left" ? :left : :right,parse(Int,poparg()),parse(Float64,poparg())))
+        elseif opt in ("--glue-left","--glue-right")
+            slit_command || from_dimensions || throw(ArgumentError("$opt requires glue, slits or jacobian N T"))
+            side = opt=="--glue-left" ? :left : :right
+            push!(glues,(parse(Int,poparg()),side,parse(Float64,poparg()),parse(Float64,poparg()),
+                         parse(Int,poparg()),parse(Float64,poparg())))
+        elseif opt=="--sheet"
+            slit_command || command in ("load","jacobian") || throw(ArgumentError("--sheet requires a glued filter"))
+            sheet=parse(Int,poparg())
+            sheet>=1 || throw(ArgumentError("sheet numbering starts at 1"))
+            max_sheet=max(max_sheet,sheet)
         elseif opt=="--sides"
-            command in ("cross","cross-solve","slits") && throw(ArgumentError("--sides does not apply to $command"))
+            (slit_command || command in ("cross","cross-solve")) && throw(ArgumentError("--sides does not apply to $command"))
             sides=(Symbol(poparg()),Symbol(poparg()))
         elseif opt=="--genus"
             command=="solve" || throw(ArgumentError("--genus applies to solve; period files specify their own genus"))
@@ -157,7 +206,7 @@ function run(args)
             throw(ArgumentError("--level applies only to cross"))
         elseif opt=="--levels"
             command=="cross-solve" && throw(ArgumentError("use --counts C1 C2 C3 C4 for cross-solve"))
-            command=="slits" && throw(ArgumentError("use --left or --right followed by LEVEL DEPTH for slits"))
+            slit_command && throw(ArgumentError("use --left or --right followed by LEVEL DEPTH for $command"))
             levels=(parse(Int,poparg()),parse(Int,poparg()))
         elseif opt=="--counts"
             command=="cross-solve" || throw(ArgumentError("--counts applies only to cross-solve"))
@@ -171,10 +220,27 @@ function run(args)
             throw(ArgumentError("unknown option $opt"))
         end
     end
+    glued = command=="glue" || !isempty(glues)
+    if glued
+        max_sheet<=1+length(glues) || throw(ArgumentError("no sheet $max_sheet in the glued filter"))
+    elseif from_dimensions || command=="slits"
+        max_sheet==0 || throw(ArgumentError("--sheet requires glue or a --glue-left/--glue-right option"))
+        from_dimensions && !isnothing(order) && throw(ArgumentError("--order requires a gluing option with jacobian"))
+        left = [(m,d) for (_,s,m,d) in cuts if s==:left]
+        right = [(m,d) for (_,s,m,d) in cuts if s==:right]
+    end
     if from_dimensions
-        return map_report(riemann_surface(degree,tile_height;left,right),queries,matrixpath)
+        surface = glued ? glued_surface(degree,tile_height;glues,cuts,order) :
+                          riemann_surface(degree,tile_height;left,right)
+        return map_report(surface,queries,matrixpath)
     elseif command=="jacobian"
         d=TOML.parsefile(source)
+        if get(d,"family",nothing)=="glue-periods"
+            surface=load_glued_periods(source)
+            max_sheet<=length(surface.sizes) || throw(ArgumentError("no sheet $max_sheet in the saved periods"))
+            return map_report(surface,queries,nothing)
+        end
+        max_sheet==0 || throw(ArgumentError("--sheet requires glued periods"))
         Set(keys(d))==Set(["omega","direction"]) ||
             throw(ArgumentError("jacobian expects a TOML file with omega and direction"))
         rows=d["omega"]
@@ -200,9 +266,9 @@ function run(args)
     elseif command=="polygon"
         isnothing(levels) && throw(ArgumentError("polygon requires --levels M1 M2"))
         solve_polygon(degree,levels...,polygon...;order,sides=something(sides,(:above,:above)))
-    elseif command=="slits"
-        isnothing(method) || method==:theta || throw(ArgumentError("slits supports only --method theta"))
-        slit_filter(degree,tile_height;left,right,order)
+    elseif slit_command
+        isnothing(method) || method==:theta || throw(ArgumentError("$command supports only --method theta"))
+        glued ? glued_filter(degree,tile_height;glues,cuts,order) : slit_filter(degree,tile_height;left,right,order)
     elseif command=="cross"
         isnothing(levels) ? crossed_fourbands(crossed...;order) : crossed_fourbands(crossed...;levels,order)
     elseif command=="cross-solve"
@@ -219,6 +285,10 @@ function run(args)
     else
         synthesize(endpoints,degree;levels,sides,order)
     end
+    if command=="load" && max_sheet>0
+        model isa GluedFilter || throw(ArgumentError("--sheet requires a glued filter"))
+        max_sheet<=1+length(model.glues) || throw(ArgumentError("no sheet $max_sheet in the saved filter"))
+    end
     c=StiefelFourBands._plot_amplitude(model)
     if model isa FilterModel
         println("genus=3   m=(",model.m1,", ",model.m2,")   trims=",model.trims,"   sides=",model.sides)
@@ -232,6 +302,10 @@ function run(args)
         println("genus=",source_genus(model),"   slits   left=",model.left,
                 "   right=",model.right,"   order=",model.order)
         println("checks: ",model.diagnostics)
+    elseif model isa GluedFilter
+        println("genus=",source_genus(model),"   sheets=",1+length(model.glues),"   order=",model.order)
+        println("targets=",model.targets,"   counts=",model.counts)
+        println("checks: ",model.diagnostics)
     elseif model isa PaperFilter
         println("genus=2   m=",model.m,"   Ω = ",model.omega)
     elseif model isa ZolotarevFourBands
@@ -243,17 +317,18 @@ function run(args)
     end
     @printf("n=%d   τ=%.13gi   μ=%.13g   log μ=%.13g\n",model.n,model.T,c.mu,c.log_mu)
     println("endpoints: ",model.endpoints)
+    has_cuts = model isa Union{SlitFilter,GluedFilter}
     if !isempty(queries) || !isnothing(matrixpath)
-        model isa SlitFilter || throw(ArgumentError("--map and --save-periods require a slit rectangle"))
+        has_cuts || throw(ArgumentError("--map and --save-periods require slit or glued rectangles"))
         map_report(riemann_surface(model),queries,matrixpath)
     end
     has_curve = model isa Union{FilterModel,CrossedFourBands}
-    methods = model isa SlitFilter ? (:theta,) : has_curve ? (:sc,:theta) :
+    methods = has_cuts ? (:theta,) : has_curve ? (:sc,:theta) :
               model isa PaperFilter ? (:sc,) : model isa ZolotarevFourBands ? (:elliptic,) : (:rational,)
     isnothing(method) && (method = first(methods))
     method in methods || throw(ArgumentError("evaluation methods for this filter: $methods"))
-    savepath!==nothing && !(has_curve || model isa SlitFilter) &&
-        throw(ArgumentError("compact --save supports genus 3 and slits"))
+    savepath!==nothing && !(has_curve || has_cuts) &&
+        throw(ArgumentError("compact --save supports genus 3, slits and glue"))
     source!==nothing && savepath!==nothing && command=="periods" && abspath(source)==abspath(savepath) &&
         throw(ArgumentError("saved filter would overwrite the input periods"))
     curve = has_curve && method==:theta && any(z->!isreal(z),points) ? ThetaCurve(model.geom) : nothing
@@ -299,3 +374,5 @@ catch ex
     println(stderr,sprint(showerror,ex))
     exit(1)
 end
+
+end # module FourBandsCLI

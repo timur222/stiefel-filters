@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="510" viewBox="0 0 930 510">
+  <title>Три прямоугольника, две перекрёстные склейки и два свободных разреза</title>
+  <desc>Лист 2 присоединён к листу 1 по левым разрезам A на уровне 2. Лист 3 сдвинут на три плитки и присоединён по правым разрезам B. На листах 1 и 2 остаются свободные разрезы.</desc>
+  <rect width="930" height="510" fill="white"/>
+  <g font-family="DejaVu Sans,sans-serif" fill="#192d45" font-size="16">
+    <g fill="#f3f7fb" stroke="#264767" stroke-width="2">
+      <rect x="377" y="60" width="176" height="343.2"/>
+      <rect x="84" y="174.4" width="176" height="228.8"/>
+      <rect x="670" y="60" width="176" height="171.6"/>
+    </g>
+    <g stroke="#98acc0" stroke-dasharray="4 4">
+      <path d="M377 117.2h176 M377 174.4h176 M377 231.6h176 M377 288.8h176 M377 346h176 M84 231.6h176 M84 288.8h176 M84 346h176 M670 117.2h176 M670 174.4h176"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold" font-size="18">
+      <text x="465" y="40">Лист 1</text>
+      <text x="172" y="154">Лист 2</text>
+      <text x="758" y="40">Лист 3</text>
+    </g>
+    <g fill="#52677a" font-size="14" text-anchor="end">
+      <text x="365" y="65">6</text><text x="365" y="122">5</text><text x="365" y="179">4</text>
+      <text x="365" y="237">3</text><text x="365" y="294">2</text><text x="365" y="351">1</text><text x="365" y="408">0</text>
+      <text x="72" y="179">4</text><text x="72" y="237">3</text><text x="72" y="294">2</text>
+      <text x="72" y="351">1</text><text x="72" y="408">0</text>
+      <text x="658" y="65">3</text><text x="658" y="122">2</text><text x="658" y="179">1</text><text x="658" y="237">0</text>
+    </g>
+    <g stroke-width="5" stroke-linecap="round">
+      <path d="M84 288.8h52.8 M377 288.8h52.8" stroke="#087e82"/>
+      <path d="M553 174.4h-48.4 M846 174.4h-48.4" stroke="#9e446d"/>
+      <path d="M377 117.2h26.4 M260 346h-30.8" stroke="#d87314"/>
+    </g>
+    <g font-weight="bold" text-anchor="middle">
+      <text x="110" y="277" fill="#087e82">A</text><text x="403" y="277" fill="#087e82">A</text>
+      <text x="528" y="163" fill="#9e446d">B</text><text x="822" y="163" fill="#9e446d">B</text>
+    </g>
+    <g text-anchor="middle" font-size="14">
+      <text x="172" y="430">4 плитки</text><text x="465" y="430">6 плиток</text>
+      <text x="758" y="257">3 плитки, сдвиг +3</text>
+    </g>
+    <path d="M100 476h40" stroke="#087e82" stroke-width="5"/><text x="151" y="481">Шов A, длина 0.6</text>
+    <path d="M347 476h40" stroke="#9e446d" stroke-width="5"/><text x="398" y="481">Шов B, длина 0.55</text>
+    <path d="M610 476h40" stroke="#d87314" stroke-width="5"/><text x="661" y="481">Свободный разрез</text>
+  </g>
+</svg>

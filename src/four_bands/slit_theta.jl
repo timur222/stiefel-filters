@@ -69,7 +69,7 @@ end
 
 struct _Slit
     side::Int              # -1 or +1
-    level::Int
+    level::Float64         # paired slits may have fractional levels
     y::Float64
     d::Float64             # signed distance from the mouth to the tip
 end

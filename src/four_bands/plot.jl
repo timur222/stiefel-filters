@@ -39,6 +39,9 @@ source_genus(::Union{PickFourBands,CubicFourBands}) = 5
 _plot_amplitude(model)=elliptic_constants(model.T)
 _plot_counts(f::FilterModel) = (f.n,f.m1,f.m2-f.m1,f.n-f.m2)
 _plot_target(model,b) = _wall_target(model,b)
+_plot_wall(model,x,b) = wall_values(model,x,b)
+# The theta divisor already determines all plot samples, including gaps.
+_plot_wall(model::GluedFilter,x,b) = evaluate(model,x)
 
 function _plot_range(bounds, option)
     length(bounds) == 2 || throw(ArgumentError("$option needs two endpoints"))
@@ -181,7 +184,7 @@ function _figure(model; samples=241, bands=nothing, xranges=(), logx=false, yran
             trace["line"]["width"] = 1.4
             trace["opacity"] = 0.78
         else
-            rows = [wall_values(model,t,b) for t in ts]
+            rows = [_plot_wall(model,t,b) for t in ts]
             tiles = counts[b]
             if (first(ts) != e[2b-1] || last(ts) != e[2b]) && hasproperty(first(rows),:height_tiles)
                 tiles = abs(last(rows).height_tiles - first(rows).height_tiles)
