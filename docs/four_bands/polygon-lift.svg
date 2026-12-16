@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1218" viewBox="0 0 1120 1218" role="img" aria-labelledby="title desc">
+  <title id="title">Оптимальная кубическая дробь и вещественные прообразы</title>
+  <desc id="desc">График на четырёх отрезках. Цветные участки на каждой из четырёх шкал отвечают значениям t с тремя вещественными прообразами с учётом кратности. Пересечение всех четырёх множеств пусто.</desc>
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" fill="#152f47" font-size="19">
+    <text x="44" y="40" font-size="24" fill="#152f47" text-anchor="start" font-weight="bold">F(x) = 3/10 + 2(x² − 3) / (5x(x² − 2))</text>
+    <text x="1074" y="40" font-size="21" fill="#476176" text-anchor="end">Погрешность  μ = 1/2</text>
+    <rect x="113.00" y="107.00" width="36.13" height="94.00" fill="#e1f4ef" stroke="none" stroke-width="0"/>
+    <path d="M113.00 154 H149.12" fill="none" stroke="#00726f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <rect x="189.67" y="295.00" width="299.62" height="94.00" fill="#fceee1" stroke="none" stroke-width="0"/>
+    <path d="M189.67 342 H489.29" fill="none" stroke="#995017" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <rect x="748.53" y="107.00" width="226.48" height="94.00" fill="#e1f4ef" stroke="none" stroke-width="0"/>
+    <path d="M748.53 154 H975.01" fill="none" stroke="#00726f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <rect x="1027.59" y="295.00" width="11.91" height="94.00" fill="#fceee1" stroke="none" stroke-width="0"/>
+    <path d="M1027.59 342 H1039.50" fill="none" stroke="#995017" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+    <path d="M79 107.0 H1077" fill="none" stroke="#b8cbd7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+    <text x="65" y="113" font-size="18" fill="#476176" text-anchor="end">1,5</text>
+    <path d="M79 201.0 H1077" fill="none" stroke="#b8cbd7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+    <text x="65" y="207" font-size="18" fill="#476176" text-anchor="end">0,5</text>
+    <path d="M79 295.0 H1077" fill="none" stroke="#b8cbd7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+    <text x="65" y="301" font-size="18" fill="#476176" text-anchor="end">−0,5</text>
+    <path d="M79 389.0 H1077" fill="none" stroke="#b8cbd7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+    <text x="65" y="395" font-size="18" fill="#476176" text-anchor="end">−1,5</text>
+    <text x="65" y="348" font-size="18" fill="#995017" text-anchor="end" font-weight="bold">−1</text>
+    <text x="65" y="160" font-size="18" fill="#00726f" text-anchor="end" font-weight="bold">1</text>
+    <path d="M142.5 79 V426" fill="none" stroke="#d1dfe8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+    <path d="M292 79 V426" fill="none" stroke="#d1dfe8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+    <path d="M890 79 V426" fill="none" stroke="#d1dfe8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+    <path d="M1039.5 79 V426" fill="none" stroke="#d1dfe8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+    <path d="M79 248 H1082 m-9 -5 l9 5 -9 5 M591 425 V69 m-5 9 l5 -9 5 9" fill="none" stroke="#7090a4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1097" y="255" font-size="19" fill="#476176" text-anchor="middle">x</text>
+    <path d="M85.69 216.06 C86.70 215.71 87.71 215.34 88.72 214.95 C89.74 214.56 90.75 214.16 91.76 213.74 C92.77 213.32 93.78 212.88 94.79 212.41 C95.80 211.95 96.81 211.47 97.83 210.96 C98.84 210.45 99.85 209.92 100.86 209.36 C101.87 208.80 102.88 208.21 103.89 207.59 C104.91 206.97 105.92 206.32 106.93 205.63 C107.94 204.94 108.95 204.21 109.96 203.45 C110.97 202.68 111.98 201.86 113.00 201.00" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M149.12 107.00 C149.35 105.25 149.58 103.45 149.80 101.57 C150.03 99.69 150.26 97.74 150.49 95.71 C150.71 93.68 150.94 91.57 151.17 89.38 C151.40 87.18 151.62 84.90 151.85 82.51 C152.08 80.13 152.30 77.64 152.53 75.04" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M185.40 420.96 C185.68 418.29 185.97 415.76 186.25 413.34 C186.54 410.93 186.82 408.62 187.11 406.42 C187.39 404.22 187.68 402.12 187.96 400.11 C188.25 398.09 188.53 396.17 188.82 394.32 C189.10 392.47 189.39 390.70 189.67 389.00" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M489.29 389.00 C490.09 390.27 490.88 391.56 491.68 392.89 C492.47 394.22 493.27 395.59 494.06 396.98 C494.86 398.38 495.65 399.81 496.45 401.28 C497.24 402.76 498.04 404.26 498.83 405.81 C499.63 407.36 500.43 408.95 501.22 410.59 C502.02 412.22 502.81 413.90 503.61 415.63 C504.40 417.36 505.20 419.13 505.99 420.96" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M710.89 75.04 C712.03 76.33 713.17 77.59 714.31 78.81 C715.45 80.02 716.59 81.21 717.73 82.36 C718.87 83.51 720.01 84.63 721.15 85.71 C722.29 86.80 723.44 87.86 724.58 88.89 C725.72 89.92 726.86 90.92 728.00 91.89 C729.14 92.87 730.28 93.82 731.42 94.74 C732.56 95.67 733.70 96.57 734.84 97.45 C735.98 98.33 737.12 99.18 738.26 100.02 C739.41 100.85 740.55 101.67 741.69 102.46 C742.83 103.26 743.97 104.03 745.11 104.79 C746.25 105.54 747.39 106.28 748.53 107.00" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M975.01 107.00 C975.69 105.81 976.37 104.55 977.05 103.21 C977.73 101.88 978.41 100.46 979.09 98.96 C979.77 97.45 980.45 95.85 981.13 94.14 C981.81 92.43 982.49 90.61 983.17 88.65 C983.85 86.69 984.52 84.60 985.20 82.34 C985.88 80.09 986.56 77.67 987.24 75.04" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1025.73 420.96 C1025.85 418.49 1025.97 416.10 1026.10 413.79 C1026.22 411.47 1026.35 409.22 1026.47 407.04 C1026.60 404.85 1026.72 402.74 1026.84 400.68 C1026.97 398.62 1027.09 396.62 1027.22 394.68 C1027.34 392.73 1027.47 390.84 1027.59 389.00" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1039.50 295.00 C1040.68 290.06 1041.86 285.81 1043.03 282.01 C1044.21 278.22 1045.39 274.89 1046.57 271.89 C1047.75 268.89 1048.92 266.22 1050.10 263.79 C1051.28 261.36 1052.46 259.17 1053.63 257.17 C1054.81 255.17 1055.99 253.35 1057.17 251.67 C1058.35 249.99 1059.52 248.46 1060.70 247.04 C1061.88 245.61 1063.06 244.30 1064.24 243.08 C1065.41 241.86 1066.59 240.74 1067.77 239.68 C1068.95 238.62 1070.12 237.64 1071.30 236.72 C1072.48 235.80 1073.66 234.94 1074.84 234.13 C1076.01 233.32 1077.19 232.56 1078.37 231.85" fill="none" stroke="#152f47" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M113.00 201.00 C114.20 199.97 115.40 198.87 116.61 197.68 C117.81 196.50 119.02 195.22 120.22 193.83 C121.43 192.45 122.63 190.95 123.83 189.32 C125.04 187.68 126.24 185.91 127.45 183.96 C128.65 182.00 129.86 179.87 131.06 177.50 C132.26 175.14 133.47 172.53 134.67 169.60 C135.88 166.68 137.08 163.43 138.28 159.73 C139.49 156.03 140.69 151.88 141.90 147.07 C143.10 142.25 144.31 136.78 145.51 130.27 C146.71 123.77 147.92 116.25 149.12 107.00" fill="none" stroke="#00726f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="113.00" cy="201.00" r="4.7" fill="#00726f"/>
+    <circle cx="149.12" cy="107.00" r="4.7" fill="#00726f"/>
+    <path d="M113.00 467 H149.12" fill="none" stroke="#00726f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="131.06" y="499" font-size="21" fill="#00726f" text-anchor="middle" font-weight="bold">E₁ → +1</text>
+    <path d="M189.67 389.00 C191.56 377.76 193.44 369.39 195.33 362.41 C197.21 355.43 199.09 349.91 200.98 345.19 C202.86 340.48 204.75 336.60 206.63 333.23 C208.52 329.86 210.40 327.01 212.29 324.50 C214.17 322.00 216.05 319.84 217.94 317.92 C219.82 316.01 221.71 314.33 223.59 312.84 C225.48 311.34 227.36 310.02 229.24 308.84 C231.13 307.65 233.01 306.60 234.90 305.66 C236.78 304.71 238.67 303.87 240.55 303.11 C242.44 302.34 244.32 301.67 246.20 301.06 C248.09 300.44 249.97 299.90 251.86 299.41 C253.74 298.92 255.63 298.49 257.51 298.10 C259.40 297.72 261.28 297.38 263.16 297.08 C265.05 296.78 266.93 296.52 268.82 296.29 C270.70 296.06 272.59 295.87 274.47 295.71 C276.36 295.55 278.24 295.42 280.12 295.32 C282.01 295.21 283.89 295.14 285.78 295.08 C287.66 295.03 289.55 295.01 291.43 295.00 C293.31 295.00 295.20 295.01 297.08 295.05 C298.97 295.09 300.85 295.15 302.74 295.23 C304.62 295.31 306.51 295.41 308.39 295.53 C310.27 295.65 312.16 295.78 314.04 295.94 C315.93 296.09 317.81 296.26 319.70 296.45 C321.58 296.65 323.47 296.85 325.35 297.08 C327.23 297.30 329.12 297.54 331.00 297.80 C332.89 298.06 334.77 298.34 336.66 298.63 C338.54 298.92 340.43 299.23 342.31 299.56 C344.19 299.89 346.08 300.23 347.96 300.60 C349.85 300.96 351.73 301.34 353.62 301.74 C355.50 302.13 357.38 302.55 359.27 302.98 C361.15 303.42 363.04 303.87 364.92 304.34 C366.81 304.82 368.69 305.31 370.58 305.82 C372.46 306.33 374.34 306.86 376.23 307.42 C378.11 307.97 380.00 308.55 381.88 309.14 C383.77 309.74 385.65 310.36 387.54 311.01 C389.42 311.65 391.30 312.32 393.19 313.01 C395.07 313.71 396.96 314.43 398.84 315.17 C400.73 315.92 402.61 316.69 404.49 317.50 C406.38 318.30 408.26 319.14 410.15 320.00 C412.03 320.87 413.92 321.77 415.80 322.70 C417.69 323.64 419.57 324.61 421.45 325.61 C423.34 326.62 425.22 327.67 427.11 328.76 C428.99 329.85 430.88 330.98 432.76 332.16 C434.65 333.33 436.53 334.56 438.41 335.83 C440.30 337.11 442.18 338.44 444.07 339.82 C445.95 341.21 447.84 342.65 449.72 344.16 C451.61 345.67 453.49 347.25 455.37 348.89 C457.26 350.54 459.14 352.26 461.03 354.06 C462.91 355.86 464.80 357.75 466.68 359.73 C468.56 361.70 470.45 363.78 472.33 365.96 C474.22 368.14 476.10 370.43 477.99 372.84 C479.87 375.26 481.76 377.80 483.64 380.48 C485.52 383.17 487.41 386.00 489.29 389.00" fill="none" stroke="#995017" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="189.67" cy="389.00" r="4.7" fill="#995017"/>
+    <circle cx="489.29" cy="389.00" r="4.7" fill="#995017"/>
+    <path d="M189.67 467 H489.29" fill="none" stroke="#995017" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="339.483" y="499" font-size="21" fill="#995017" text-anchor="middle" font-weight="bold">E₂ → −1</text>
+    <path d="M748.53 107.00 C750.37 108.16 752.21 109.28 754.05 110.36 C755.90 111.43 757.74 112.47 759.58 113.46 C761.42 114.46 763.26 115.42 765.10 116.35 C766.94 117.28 768.79 118.17 770.63 119.03 C772.47 119.89 774.31 120.72 776.15 121.52 C777.99 122.32 779.83 123.09 781.67 123.83 C783.52 124.58 785.36 125.30 787.20 125.99 C789.04 126.68 790.88 127.35 792.72 127.99 C794.56 128.64 796.41 129.26 798.25 129.85 C800.09 130.45 801.93 131.03 803.77 131.59 C805.61 132.14 807.45 132.68 809.29 133.19 C811.14 133.71 812.98 134.20 814.82 134.68 C816.66 135.16 818.50 135.61 820.34 136.05 C822.18 136.49 824.02 136.92 825.87 137.32 C827.71 137.73 829.55 138.11 831.39 138.48 C833.23 138.85 835.07 139.21 836.91 139.54 C838.76 139.88 840.60 140.20 842.44 140.50 C844.28 140.81 846.12 141.09 847.96 141.36 C849.80 141.64 851.64 141.89 853.49 142.13 C855.33 142.37 857.17 142.59 859.01 142.80 C860.85 143.00 862.69 143.19 864.53 143.36 C866.38 143.53 868.22 143.69 870.06 143.83 C871.90 143.97 873.74 144.09 875.58 144.19 C877.42 144.29 879.26 144.37 881.11 144.44 C882.95 144.51 884.79 144.55 886.63 144.58 C888.47 144.60 890.31 144.61 892.15 144.59 C893.99 144.57 895.84 144.53 897.68 144.47 C899.52 144.41 901.36 144.32 903.20 144.21 C905.04 144.09 906.88 143.95 908.73 143.78 C910.57 143.61 912.41 143.41 914.25 143.18 C916.09 142.95 917.93 142.68 919.77 142.37 C921.61 142.06 923.46 141.72 925.30 141.33 C927.14 140.94 928.98 140.50 930.82 140.01 C932.66 139.52 934.50 138.97 936.35 138.36 C938.19 137.75 940.03 137.08 941.87 136.32 C943.71 135.57 945.55 134.73 947.39 133.80 C949.23 132.86 951.08 131.83 952.92 130.66 C954.76 129.49 956.60 128.20 958.44 126.74 C960.28 125.27 962.12 123.64 963.97 121.78 C965.81 119.91 967.65 117.82 969.49 115.39 C971.33 112.97 973.17 110.23 975.01 107.00" fill="none" stroke="#00726f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="748.53" cy="107.00" r="4.7" fill="#00726f"/>
+    <circle cx="975.01" cy="107.00" r="4.7" fill="#00726f"/>
+    <path d="M748.53 467 H975.01" fill="none" stroke="#00726f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="861.772" y="499" font-size="21" fill="#00726f" text-anchor="middle" font-weight="bold">E₃ → +1</text>
+    <path d="M1027.59 389.00 C1028.25 379.21 1028.91 370.81 1029.57 363.35 C1030.24 355.88 1030.90 349.35 1031.56 343.48 C1032.22 337.60 1032.88 332.39 1033.54 327.65 C1034.21 322.91 1034.87 318.65 1035.53 314.74 C1036.19 310.84 1036.85 307.30 1037.51 304.03 C1038.18 300.76 1038.84 297.77 1039.50 295.00" fill="none" stroke="#995017" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1027.59" cy="389.00" r="4.7" fill="#995017"/>
+    <circle cx="1039.50" cy="295.00" r="4.7" fill="#995017"/>
+    <path d="M1027.59 467 H1039.50" fill="none" stroke="#995017" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1033.54" y="499" font-size="21" fill="#995017" text-anchor="middle" font-weight="bold">E₄ → −1</text>
+    <circle cx="292.00" cy="295.00" r="5.5" fill="#995017"/>
+    <circle cx="890.00" cy="144.60" r="5.5" fill="#00726f"/>
+    <text x="142.5" y="447" font-size="18" fill="#476176" text-anchor="middle">−1,5</text>
+    <text x="292" y="447" font-size="18" fill="#476176" text-anchor="middle">−1</text>
+    <text x="591" y="447" font-size="18" fill="#476176" text-anchor="middle">0</text>
+    <text x="890" y="447" font-size="18" fill="#476176" text-anchor="middle">1</text>
+    <text x="1039.5" y="447" font-size="18" fill="#476176" text-anchor="middle">1,5</text>
+    <path d="M292 287 L311 271 H331" fill="none" stroke="#995017" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="340" y="278" font-size="19" fill="#995017" text-anchor="start" font-weight="bold">F(−1) = −0,5</text>
+    <path d="M890 152 L860 184 H851" fill="none" stroke="#00726f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="846" y="190" font-size="19" fill="#00726f" text-anchor="end" font-weight="bold">F(1) = 1,1</text>
+    <path d="M44 526 H1076" fill="none" stroke="#c8d7e1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="568" font-size="24" fill="#152f47" text-anchor="start" font-weight="bold">Когда все прообразы значения t вещественны?</text>
+    <text x="1076" y="568" font-size="21" fill="#476176" text-anchor="end" font-weight="bold">c = 3/4</text>
+    <text x="44" y="601" font-size="19" fill="#476176" text-anchor="start">Цветом отмечены значения t с тремя вещественными прообразами с учётом кратности.</text>
+    <path d="M198.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M198.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="198" y="643" font-size="18" fill="#476176" text-anchor="middle">−∞</text>
+    <path d="M266.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M266.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="265.998" y="643" font-size="18" fill="#476176" text-anchor="middle">−4</text>
+    <path d="M326.69 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M326.69 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="326.693" y="643" font-size="18" fill="#476176" text-anchor="middle">−2</text>
+    <path d="M416.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M416.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="416" y="643" font-size="18" fill="#476176" text-anchor="middle">−1</text>
+    <path d="M505.31 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M505.31 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="505.307" y="643" font-size="18" fill="#476176" text-anchor="middle">−0,5</text>
+    <path d="M634.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M634.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="634" y="643" font-size="18" fill="#476176" text-anchor="middle">0</text>
+    <path d="M762.69 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M762.69 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="762.693" y="643" font-size="18" fill="#476176" text-anchor="middle">0,5</text>
+    <path d="M852.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M852.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="852" y="643" font-size="18" fill="#476176" text-anchor="middle">1</text>
+    <path d="M941.31 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M941.31 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="941.307" y="643" font-size="18" fill="#476176" text-anchor="middle">2</text>
+    <path d="M1002.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M1002.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1002" y="643" font-size="18" fill="#476176" text-anchor="middle">4</text>
+    <path d="M1070.00 660 V1094" fill="none" stroke="#d6e0e9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/>
+    <path d="M1070.00 653 v10" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1070" y="643" font-size="18" fill="#476176" text-anchor="middle">+∞</text>
+    <path d="M198 658 H1070" fill="none" stroke="#7090a4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="658" font-size="21" fill="#476176" text-anchor="start" font-weight="bold">t</text>
+    <text x="44" y="722" font-size="22" fill="#6247b8" text-anchor="start" font-weight="bold">F</text>
+    <path d="M198 715 H1070" fill="none" stroke="#d3dfe7" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M198.00 715 H505.31" fill="none" stroke="#6247b8" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="505.31" cy="715.00" r="5.2" fill="#6247b8"/>
+    <path d="M682.77 715 H744.95" fill="none" stroke="#6247b8" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="682.77" cy="715.00" r="5.2" fill="#6247b8"/>
+    <circle cx="744.95" cy="715.00" r="5.2" fill="#6247b8"/>
+    <path d="M865.21 715 H1070.00" fill="none" stroke="#6247b8" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="865.21" cy="715.00" r="5.2" fill="#6247b8"/>
+    <text x="505.307" y="699" font-size="18" fill="#6247b8" text-anchor="middle">−0,5</text>
+    <text x="682.767" y="699" font-size="18" fill="#6247b8" text-anchor="middle">α</text>
+    <text x="744.951" y="699" font-size="18" fill="#6247b8" text-anchor="middle">β</text>
+    <text x="865.207" y="699" font-size="18" fill="#6247b8" text-anchor="middle">1,1</text>
+    <text x="44" y="785" font-size="22" fill="#6247b8" text-anchor="start" font-weight="bold">−F</text>
+    <path d="M198 778 H1070" fill="none" stroke="#d3dfe7" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M198.00 778 H402.79" fill="none" stroke="#6247b8" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="402.79" cy="778.00" r="5.2" fill="#6247b8"/>
+    <path d="M523.05 778 H585.23" fill="none" stroke="#6247b8" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="523.05" cy="778.00" r="5.2" fill="#6247b8"/>
+    <circle cx="585.23" cy="778.00" r="5.2" fill="#6247b8"/>
+    <path d="M762.69 778 H1070.00" fill="none" stroke="#6247b8" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="762.69" cy="778.00" r="5.2" fill="#6247b8"/>
+    <text x="402.793" y="762" font-size="18" fill="#6247b8" text-anchor="middle">−1,1</text>
+    <text x="523.049" y="762" font-size="18" fill="#6247b8" text-anchor="middle">−β</text>
+    <text x="585.233" y="762" font-size="18" fill="#6247b8" text-anchor="middle">−α</text>
+    <text x="762.693" y="762" font-size="18" fill="#6247b8" text-anchor="middle">0,5</text>
+    <text x="44" y="848" font-size="20" fill="#6247b8" text-anchor="start" font-weight="bold">Общие t</text>
+    <path d="M198 841 H1070" fill="none" stroke="#d3dfe7" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M198.00 841 H402.79" fill="none" stroke="#6247b8" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="402.79" cy="841.00" r="6.8" fill="#6247b8"/>
+    <path d="M865.21 841 H1070.00" fill="none" stroke="#6247b8" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="865.21" cy="841.00" r="6.8" fill="#6247b8"/>
+    <text x="402.793" y="825" font-size="19" fill="#6247b8" text-anchor="middle" font-weight="bold">−1,1</text>
+    <text x="865.207" y="825" font-size="19" fill="#6247b8" text-anchor="middle" font-weight="bold">1,1</text>
+    <path d="M44 866 H1076" fill="none" stroke="#d6e0e9" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="929" font-size="22" fill="#156bbc" text-anchor="start" font-weight="bold">c / F</text>
+    <path d="M198 922 H1070" fill="none" stroke="#d3dfe7" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M361.21 922 H800.10" fill="none" stroke="#156bbc" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="361.21" cy="922.00" r="5.2" fill="#156bbc"/>
+    <circle cx="800.10" cy="922.00" r="5.2" fill="#156bbc"/>
+    <path d="M927.61 922 H1005.49" fill="none" stroke="#156bbc" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="927.61" cy="922.00" r="5.2" fill="#156bbc"/>
+    <circle cx="1005.49" cy="922.00" r="5.2" fill="#156bbc"/>
+    <text x="361.21" y="906" font-size="18" fill="#156bbc" text-anchor="middle">−1,5</text>
+    <text x="800.101" y="906" font-size="18" fill="#156bbc" text-anchor="middle">15/22</text>
+    <text x="927.61" y="906" font-size="18" fill="#156bbc" text-anchor="middle">c/β</text>
+    <text x="1005.49" y="906" font-size="18" fill="#156bbc" text-anchor="middle">c/α</text>
+    <text x="44" y="992" font-size="22" fill="#156bbc" text-anchor="start" font-weight="bold">−c / F</text>
+    <path d="M198 985 H1070" fill="none" stroke="#d3dfe7" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M262.51 985 H340.39" fill="none" stroke="#156bbc" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="262.51" cy="985.00" r="5.2" fill="#156bbc"/>
+    <circle cx="340.39" cy="985.00" r="5.2" fill="#156bbc"/>
+    <path d="M467.90 985 H906.79" fill="none" stroke="#156bbc" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="467.90" cy="985.00" r="5.2" fill="#156bbc"/>
+    <circle cx="906.79" cy="985.00" r="5.2" fill="#156bbc"/>
+    <text x="262.513" y="969" font-size="18" fill="#156bbc" text-anchor="middle">−c/α</text>
+    <text x="340.39" y="969" font-size="18" fill="#156bbc" text-anchor="middle">−c/β</text>
+    <text x="467.899" y="969" font-size="18" fill="#156bbc" text-anchor="middle">−15/22</text>
+    <text x="906.79" y="969" font-size="18" fill="#156bbc" text-anchor="middle">1,5</text>
+    <text x="44" y="1055" font-size="20" fill="#156bbc" text-anchor="start" font-weight="bold">Общие t</text>
+    <path d="M198 1048 H1070" fill="none" stroke="#d3dfe7" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M467.90 1048 H800.10" fill="none" stroke="#156bbc" stroke-width="9" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle cx="467.90" cy="1048.00" r="6.8" fill="#156bbc"/>
+    <circle cx="800.10" cy="1048.00" r="6.8" fill="#156bbc"/>
+    <text x="467.899" y="1032" font-size="19" fill="#156bbc" text-anchor="middle" font-weight="bold">−15/22</text>
+    <text x="800.101" y="1032" font-size="19" fill="#156bbc" text-anchor="middle" font-weight="bold">15/22</text>
+    <text x="44" y="1103" font-size="19" fill="#476176" text-anchor="start">α = 0,3 − √6/20</text>
+    <text x="325" y="1103" font-size="19" fill="#476176" text-anchor="start">β = 0,3 + √6/20</text>
+    <text x="1076" y="1103" font-size="18" fill="#476176" text-anchor="end">Шкала по arctan(t)</text>
+    <rect x="44.00" y="1132.00" width="1032.00" height="62.00" fill="#eef4f9" stroke="none" stroke-width="0"/>
+    <text x="64" y="1172" font-size="22" fill="#152f47" text-anchor="start" font-weight="bold">Общих значений для всех четырёх дробей нет</text>
+    <text x="768" y="1172" font-size="22" fill="#6247b8" text-anchor="middle" font-weight="bold">|t| ≥ 1,1</text>
+    <text x="956" y="1172" font-size="22" fill="#156bbc" text-anchor="middle" font-weight="bold">|t| ≤ 15/22</text>
+  </g>
+</svg>
