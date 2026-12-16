@@ -11,7 +11,7 @@ public import Mathlib.Topology.Separation.Hausdorff
 
 /-! Reconstruction from inverse branches on one cut tile. -/
 @[expose] public section
-open Set Topology
+open Set Topology Filter
 noncomputable section
 namespace PolygonLift
 
@@ -29,9 +29,9 @@ structure Atlas (X K : Type) [TopologicalSpace X] [TopologicalSpace K] (d : ℕ)
   openMap : IsOpenMap R
   S : C(K, X)
   D : Set K
-  base : K
-  base_mem : base ∈ D
-  conn : IsPreconnected D
+  base : K → K
+  base_local : ∀ u, ∀ᶠ v in 𝓝 u, base v = base u
+  conn : ∀ u ∈ D, ∃ E ⊆ D, IsPreconnected E ∧ u ∈ E ∧ base u ∈ E
   dense : Dense D
   upper : ∀ u ∈ D, 0 < h (S u)
   interior_fibre : ∀ u ∈ D, ∀ v, S u = S v → u = v
@@ -85,31 +85,38 @@ theorem off_axis (i : Fin d) {u : K} (hu : u ∈ A.D) :
 
 /-- The selected side cannot change inside a tile. -/
 theorem same_side (i : Fin d) {u : K} (hu : u ∈ A.D) :
-    0 ≤ A.h (A.branch i u) ↔ 0 ≤ A.h (A.branch i A.base) := by
-  have iv : ∀ v ∈ A.D, ∀ w ∈ A.D, A.h (A.branch i v) ≤ 0 →
+    0 ≤ A.h (A.branch i u) ↔ 0 ≤ A.h (A.branch i (A.base u)) := by
+  obtain ⟨E,sub,conn,h1,h2⟩ := A.conn u hu
+  have iv : ∀ v ∈ E, ∀ w ∈ E, A.h (A.branch i v) ≤ 0 →
       0 ≤ A.h (A.branch i w) → False := by
     intro v hv w hw hv' hw'
-    obtain ⟨x, hx, e⟩ := A.conn.intermediate_value hv hw
+    obtain ⟨x, hx, e⟩ := conn.intermediate_value hv hw
       (A.h.continuous.comp (A.branch i).continuous).continuousOn
       (show (0 : ℝ) ∈ Icc _ _ from ⟨hv', hw'⟩)
-    exact A.off_axis i hx e
-  exact ⟨fun h => le_of_not_gt (fun he => iv _ A.base_mem _ hu he.le h),
-         fun h => le_of_not_gt (fun he => iv _ hu _ A.base_mem he.le h)⟩
+    exact A.off_axis i (sub hx) e
+  exact ⟨fun h => le_of_not_gt (fun he => iv _ h2 _ h1 he.le h),
+         fun h => le_of_not_gt (fun he => iv _ h1 _ h2 he.le h)⟩
 
 /-- Values on the tiles are defined without using the quotient map or R. -/
 def value (p : Fin d × K) : X :=
-  if 0 ≤ A.h (A.branch p.1 A.base) then A.S p.2 else A.σ (A.S p.2)
+  if 0 ≤ A.h (A.branch p.1 (A.base p.2)) then A.S p.2 else A.σ (A.S p.2)
 
 variable [T2Space X]
 
 theorem on_tile (p : Fin d × K) : A.R (A.project p).val = A.value p := by
   obtain ⟨i,u⟩ := p
   have cont : Continuous (fun v => A.value (i,v)) := by
-    unfold value
-    dsimp only
-    split
-    · exact A.S.continuous
-    · exact A.σ.continuous.comp A.S.continuous
+    rw [continuous_iff_continuousAt]
+    intro u
+    let V : K → X := if 0 ≤ A.h (A.branch i (A.base u)) then A.S else A.σ ∘ A.S
+    have hc : Continuous V := by
+      unfold V
+      split
+      · exact A.S.continuous
+      · exact A.σ.continuous.comp A.S.continuous
+    apply hc.continuousAt.congr
+    filter_upwards [A.base_local u] with v hv
+    simp only [V, value, hv, ite_apply, Function.comp_apply]
   have hclosed := isClosed_eq
     (A.R.continuous.comp (A.fold_cont.comp (A.branch i).continuous)) cont
   apply closure_minimal _ hclosed (A.dense u)
@@ -269,6 +276,42 @@ theorem openBranches {X U : Type} [TopologicalSpace X] [TopologicalSpace U]
     have eq := uniq (hB i).2 hf (u := base) ((hB i).1.trans (congrArg Subtype.val hi))
     exact ⟨i, eq.symm ▸ he⟩
 
+/-- Lift one component independently. Its image need not be dense. -/
+theorem panelBranches {X K : Type} [TopologicalSpace X] [TopologicalSpace K]
+    [CompactSpace X] [T2Space X] {d : ℕ} (R : C(X, X))
+    (S : C(K, X)) (D : Set K) [SimplyConnectedSpace D] [LocallyPathConnectedSpace D]
+    (base : D) (dense : Dense D)
+    (reg : RegularOver R (S '' D))
+    (index : Fin d ≃ {x // R x = S base})
+    (finite : ∀ t, (R ⁻¹' {t}).Finite)
+    (traces : ConnectedTraces D) :
+    ∃ B : Fin d → C(K, X), (∀ i u, u ∈ D → R (B i u) = S u) ∧
+      (∀ u ∈ D, Function.Injective (fun i => B i u)) ∧
+      ∀ u ∈ D, ∀ x, R x = S u → ∃ i, B i u = x := by
+  have cov := regularCover R.continuous reg
+  let s : C(D, X) := ⟨fun u => S u, S.continuous.comp continuous_subtype_val⟩
+  have er : range s = S '' D := by
+    ext x
+    exact ⟨fun ⟨u,hu⟩ => ⟨u.val,u.property,hu⟩,
+           fun ⟨u,hu,e⟩ => ⟨⟨u,hu⟩,e⟩⟩
+  rw [← er] at cov
+  have ex := openBranches R s base cov (d := d) index
+  let B := ex.choose
+  have spec := ex.choose_spec
+  let extB := fun i => (extendLift R S finite dense traces (B i) (spec.1 i)).exists
+  let Cb := fun i => (extB i).choose
+  have cb (i : Fin d) (u : D) : Cb i u.val = B i u := (extB i).choose_spec.1 u
+  refine ⟨Cb, ?_, ?_, ?_⟩
+  · intro i u hu
+    rw [cb i ⟨u,hu⟩]
+    exact spec.1 i ⟨u,hu⟩
+  · intro u hu i j eq
+    apply spec.2.1 ⟨u,hu⟩
+    exact (cb i ⟨u,hu⟩).symm.trans (eq.trans (cb j ⟨u,hu⟩))
+  · intro u hu x hx
+    obtain ⟨i,hi⟩ := spec.2.2 ⟨u,hu⟩ x hx
+    exact ⟨i,(cb i ⟨u,hu⟩).trans hi⟩
+
 /-- Construct the atlas from regularity over the open tile, finite fibres,
 one enumerated fibre and the topology of the separated banks. -/
 noncomputable def fromCover {X K : Type} [TopologicalSpace X] [TopologicalSpace K]
@@ -286,31 +329,12 @@ noncomputable def fromCover {X K : Type} [TopologicalSpace X] [TopologicalSpace 
     (index : Fin d ≃ {x // R x = S base})
     (finite : ∀ t, (R ⁻¹' {t}).Finite)
     (traces : ConnectedTraces D) : Atlas X K d := by
-  have cov := regularCover R.continuous reg
-  let s : C(D, X) := ⟨fun u => S u, S.continuous.comp continuous_subtype_val⟩
-  have er : range s = S '' D := by
-    ext x
-    exact ⟨fun ⟨u,hu⟩ => ⟨u.val,u.property,hu⟩,
-           fun ⟨u,hu,e⟩ => ⟨⟨u,hu⟩,e⟩⟩
-  rw [← er] at cov
-  have ex := openBranches R s base cov (d := d) index
-  let B := ex.choose
-  have spec := ex.choose_spec
-  let extB := fun i => (extendLift R S finite dense traces (B i) (spec.1 i)).exists
-  let Cb := fun i => (extB i).choose
-  have cb (i : Fin d) (u : D) : Cb i u.val = B i u := (extB i).choose_spec.1 u
-  refine ⟨h, σ, inv, neg, fixed, R, realMap, openMap, S, D, base.val,
-    base.property, ?_, dense, upper, interior_fibre, target_dense, Cb, ?_, ?_, ?_⟩
-  · exact isPreconnected_iff_preconnectedSpace.mpr inferInstance
-  · intro i u hu
-    rw [cb i ⟨u,hu⟩]
-    exact spec.1 i ⟨u,hu⟩
-  · intro u hu i j eq
-    apply spec.2.1 ⟨u,hu⟩
-    exact (cb i ⟨u,hu⟩).symm.trans (eq.trans (cb j ⟨u,hu⟩))
-  · intro u hu x hx
-    obtain ⟨i,hi⟩ := spec.2.2 ⟨u,hu⟩ x hx
-    exact ⟨i,(cb i ⟨u,hu⟩).trans hi⟩
+  let ex := panelBranches R S D base dense reg index finite traces
+  refine ⟨h, σ, inv, neg, fixed, R, realMap, openMap, S, D, fun _ => base.val,
+    fun _ => Eventually.of_forall (fun _ => rfl), ?_, dense, upper, interior_fibre,
+    target_dense, ex.choose, ex.choose_spec.1, ex.choose_spec.2.1, ex.choose_spec.2.2⟩
+  exact fun u hu => ⟨D, Subset.rfl, isPreconnected_iff_preconnectedSpace.mpr inferInstance,
+    hu, base.property⟩
 
 end PolygonLift
 

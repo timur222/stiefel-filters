@@ -1,6 +1,6 @@
 name = "tiles"
 version = "0.1.0"
-defaultTargets = ["RationalTiles", "CornerObstruction"]
+defaultTargets = ["RectangleEdges", "CornerObstruction"]
 
 [[require]]
 name = "mathlib"
@@ -36,3 +36,39 @@ name = "SphereFraction"
 
 [[lean_lib]]
 name = "RationalTiles"
+
+[[lean_lib]]
+name = "SquareTopology"
+
+[[lean_lib]]
+name = "SquareSphere"
+
+[[lean_lib]]
+name = "SquareCut"
+
+[[lean_lib]]
+name = "StripGrid"
+
+[[lean_lib]]
+name = "StraightTiles"
+
+[[lean_lib]]
+name = "ValueCharts"
+
+[[lean_lib]]
+name = "SurfaceCharts"
+
+[[lean_lib]]
+name = "Representation"
+
+[[lean_lib]]
+name = "SeamIntervals"
+
+[[lean_lib]]
+name = "RectangleCharts"
+
+[[lean_lib]]
+name = "EuclideanRectangle"
+
+[[lean_lib]]
+name = "RectangleEdges"
