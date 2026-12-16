@@ -12,3 +12,12 @@ name = "TileGluing"
 
 [[lean_lib]]
 name = "CornerObstruction"
+
+[[lean_lib]]
+name = "BoundaryLift"
+
+[[lean_lib]]
+name = "RegularCover"
+
+[[lean_lib]]
+name = "RegularConformal"

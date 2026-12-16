@@ -1,4 +1,7 @@
 module
+public import BoundaryLift
+public import RegularCover
+public import RegularConformal
 
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Topology.Homeomorph.Lemmas
@@ -206,6 +209,33 @@ theorem continuous_L : Continuous A.L := by
 theorem reconstruction (x : A.Half) : A.R x.val = A.L (A.Xmap.symm x) := by
   rw [A.on_surface, A.Xmap.apply_symm_apply]
 
+section
+variable [CompactSpace X]
+omit [CompactSpace K]
+
+/-- Over a connected regular arc the gluing cannot switch partners.
+Equality at one parameter implies equality everywhere along that arc. -/
+theorem seam {I : Type} [TopologicalSpace I] [PreconnectedSpace I]
+    (p q : C(I, Fin d × K)) (same : ∀ t, A.value (p t) = A.value (q t))
+    (reg : RegularOver A.R (range (A.value ∘ p)))
+    (t₀ : I) (start : A.project (p t₀) = A.project (q t₀)) :
+    ∀ t, A.project (p t) = A.project (q t) := by
+  let U := range (A.value ∘ p)
+  have cov := (regularCover A.R.continuous reg).isCoveringMap_restrictPreimage
+  let a : I → (A.R ⁻¹' U) := fun t => ⟨(A.project (p t)).val, t, (A.on_tile _).symm⟩
+  let b : I → (A.R ⁻¹' U) := fun t =>
+    ⟨(A.project (q t)).val, t, (same t).trans (A.on_tile _).symm⟩
+  have ha : Continuous a :=
+    (continuous_subtype_val.comp (A.project.continuous.comp p.continuous)).subtype_mk _
+  have hb : Continuous b :=
+    (continuous_subtype_val.comp (A.project.continuous.comp q.continuous)).subtype_mk _
+  have eq : a = b := by
+    refine cov.eq_of_comp_eq ha hb ?_ t₀ (Subtype.ext (congrArg (fun x : A.Half => x.val) start))
+    funext t
+    exact Subtype.ext ((A.on_tile _).trans ((same t).trans (A.on_tile _).symm))
+  exact fun t => Subtype.ext (congrArg (fun x : (A.R ⁻¹' U) => x.val) (congrFun eq t))
+
+end
 end Atlas
 /-- Uniformisation of the *open* tile by lifting. A single enumerated fibre
 at a base point suffices to enumerate all fibres of the slit tile. -/
@@ -239,9 +269,10 @@ theorem openBranches {X U : Type} [TopologicalSpace X] [TopologicalSpace U]
     have eq := uniq (hB i).2 hf (u := base) ((hB i).1.trans (congrArg Subtype.val hi))
     exact ⟨i, eq.symm ▸ he⟩
 
-/-- Construct the atlas from a covering, one fibre and an extension property
-for lifts on the compactification that separates the two banks of each cut. -/
+/-- Construct the atlas from regularity over the open tile, finite fibres,
+one enumerated fibre and the topology of the separated banks. -/
 noncomputable def fromCover {X K : Type} [TopologicalSpace X] [TopologicalSpace K]
+    [CompactSpace X] [T2Space X]
     {d : ℕ} (h : C(X, ℝ)) (σ R : C(X, X))
     (inv : ∀ x, σ (σ x) = x) (neg : ∀ x, h (σ x) = -h x)
     (fixed : ∀ x, h x = 0 → σ x = x)
@@ -251,10 +282,11 @@ noncomputable def fromCover {X K : Type} [TopologicalSpace X] [TopologicalSpace 
     (upper : ∀ u ∈ D, 0 < h (S u))
     (interior_fibre : ∀ u ∈ D, ∀ v, S u = S v → u = v)
     (target_dense : Dense (S '' D ∪ σ '' (S '' D)))
-    (cov : IsCoveringMapOn R (S '' D))
+    (reg : RegularOver R (S '' D))
     (index : Fin d ≃ {x // R x = S base})
-    (extendLift : ∀ f : C(D, X), (∀ u : D, R (f u) = S u) →
-      ∃ g : C(K, X), ∀ u : D, g u = f u) : Atlas X K d := by
+    (finite : ∀ t, (R ⁻¹' {t}).Finite)
+    (traces : ConnectedTraces D) : Atlas X K d := by
+  have cov := regularCover R.continuous reg
   let s : C(D, X) := ⟨fun u => S u, S.continuous.comp continuous_subtype_val⟩
   have er : range s = S '' D := by
     ext x
@@ -264,9 +296,9 @@ noncomputable def fromCover {X K : Type} [TopologicalSpace X] [TopologicalSpace 
   have ex := openBranches R s base cov (d := d) index
   let B := ex.choose
   have spec := ex.choose_spec
-  let extB := fun i => extendLift (B i) (spec.1 i)
+  let extB := fun i => (extendLift R S finite dense traces (B i) (spec.1 i)).exists
   let Cb := fun i => (extB i).choose
-  have cb (i : Fin d) (u : D) : Cb i u.val = B i u := (extB i).choose_spec u
+  have cb (i : Fin d) (u : D) : Cb i u.val = B i u := (extB i).choose_spec.1 u
   refine ⟨h, σ, inv, neg, fixed, R, realMap, openMap, S, D, base.val,
     base.property, ?_, dense, upper, interior_fibre, target_dense, Cb, ?_, ?_, ?_⟩
   · exact isPreconnected_iff_preconnectedSpace.mpr inferInstance
@@ -283,6 +315,7 @@ noncomputable def fromCover {X K : Type} [TopologicalSpace X] [TopologicalSpace 
 end PolygonLift
 
 #print axioms PolygonLift.fromCover
+#print axioms PolygonLift.Atlas.seam
 
 #print axioms PolygonLift.Atlas.interior_unique
 #print axioms PolygonLift.Atlas.continuous_L
