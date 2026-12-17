@@ -1,6 +1,6 @@
 name = "tiles"
 version = "0.1.0"
-defaultTargets = ["RectangleEdges", "CornerObstruction", "ThetaLocus", "EllipticTile"]
+defaultTargets = ["RectangleEdges", "CornerObstruction", "ThetaLocus", "EllipticTile", "ThetaRecovery", "JacobiPresentation", "EllipticCorners", "ThetaReduction", "AnyRectangle", "BranchGenus", "NormalizedRectangle", "ThetaCover"]
 
 [[require]]
 name = "mathlib"
@@ -81,3 +81,87 @@ name = "ThetaProjection"
 
 [[lean_lib]]
 name = "EllipticTile"
+
+[[lean_lib]]
+name = "EllipticDet"
+
+[[lean_lib]]
+name = "EllipticFactors"
+
+[[lean_lib]]
+name = "EllipticFibre"
+
+[[lean_lib]]
+name = "EllipticNonzero"
+
+[[lean_lib]]
+name = "EllipticOnto"
+
+[[lean_lib]]
+name = "EllipticRatio"
+
+[[lean_lib]]
+name = "EllipticReal"
+
+[[lean_lib]]
+name = "EllipticSeparation"
+
+[[lean_lib]]
+name = "RectangularDomain"
+
+[[lean_lib]]
+name = "RectangularMap"
+
+[[lean_lib]]
+name = "ThetaConvergence"
+
+[[lean_lib]]
+name = "ThetaCurve"
+
+[[lean_lib]]
+name = "ThetaDivisor"
+
+[[lean_lib]]
+name = "ThetaHalfPeriod"
+
+[[lean_lib]]
+name = "ThetaRecovery"
+
+[[lean_lib]]
+name = "JacobiPresentation"
+
+[[lean_lib]]
+name = "EllipticCorners"
+
+[[lean_lib]]
+name = "ThetaReduction"
+
+[[lean_lib]]
+name = "AnyRectangle"
+
+[[lean_lib]]
+name = "BranchGenus"
+
+[[lean_lib]]
+name = "EllipticModulus"
+
+[[lean_lib]]
+name = "JacobiOrientation"
+
+[[lean_lib]]
+name = "NormalizedRectangle"
+
+[[lean_lib]]
+name = "ThetaJacobian"
+
+[[lean_lib]]
+name = "ThetaPhase"
+
+[[lean_lib]]
+name = "ThetaSystem"
+
+[[lean_lib]]
+name = "ThetaWinding"
+
+[[lean_lib]]
+name = "ThetaCover"
