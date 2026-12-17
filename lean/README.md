@@ -14,6 +14,7 @@
 | Проверить формулу для $X$ при заданных данных кривой | [ThetaDirect.lean](ThetaDirect.lean), `OddChart.evaluate` |
 | Проверить обе стороны системы для обратного отображения | [MarkedCover.lean](MarkedCover.lean), `RectangleData.inverse`, и [ThetaCover.lean](ThetaCover.lean), `theta_on_tiles` |
 | Представить произвольную непостоянную вещественную дробь при **заданной конформной карте** прямоугольника | [EuclideanRectangle.lean](EuclideanRectangle.lean), `RectangleMap.representation` и `RectangleMap.column_conformal` |
+| Посчитать решения по модулю периодов и проверить однозначность на выбранном листе | [ThetaSolutions.lean](ThetaSolutions.lean), `solutionEquiv` и `enumerateSolutions` |
 | Посмотреть, какие свойства входят в итоговое утверждение | [Representation.lean](Representation.lean), `Presents` |
 | Проверить совместимость комплексной карты на склейке с другими картами, в которых $L$ мероморфна | [SurfaceCharts.lean](SurfaceCharts.lean), `compatible` |
 | Проследить отождествление двух участков сторон | [RectangleEdges.lean](RectangleEdges.lean), `edge_decomposition` |

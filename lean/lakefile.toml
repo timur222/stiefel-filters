@@ -1,6 +1,6 @@
 name = "tiles"
 version = "0.1.0"
-defaultTargets = ["RectangleEdges", "CornerObstruction", "AnyRectangle", "OptimalRectangle"]
+defaultTargets = ["RectangleEdges", "CornerObstruction", "AnyRectangle", "OptimalRectangle", "ThetaSolutions"]
 
 [[require]]
 name = "mathlib"
@@ -204,3 +204,6 @@ name = "BandStrict"
 
 [[lean_lib]]
 name = "OptimalRectangle"
+
+[[lean_lib]]
+name = "ThetaSolutions"
