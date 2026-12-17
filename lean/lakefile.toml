@@ -1,6 +1,6 @@
 name = "tiles"
 version = "0.1.0"
-defaultTargets = ["RectangleEdges", "CornerObstruction", "ThetaLocus", "EllipticTile", "ThetaRecovery", "JacobiPresentation", "EllipticCorners", "ThetaReduction", "AnyRectangle", "BranchGenus", "NormalizedRectangle", "ThetaCover"]
+defaultTargets = ["RectangleEdges", "CornerObstruction", "AnyRectangle", "OptimalRectangle"]
 
 [[require]]
 name = "mathlib"
@@ -165,3 +165,42 @@ name = "ThetaWinding"
 
 [[lean_lib]]
 name = "ThetaCover"
+
+[[lean_lib]]
+name = "BandVariation"
+
+[[lean_lib]]
+name = "BranchParity"
+
+[[lean_lib]]
+name = "LocalNormalization"
+
+[[lean_lib]]
+name = "JacobiDegree"
+
+[[lean_lib]]
+name = "ThetaDirect"
+
+[[lean_lib]]
+name = "ThetaTorus"
+
+[[lean_lib]]
+name = "NormalizedPoints"
+
+[[lean_lib]]
+name = "MarkedCover"
+
+[[lean_lib]]
+name = "BranchContacts"
+
+[[lean_lib]]
+name = "BranchOptimal"
+
+[[lean_lib]]
+name = "BandPerturbation"
+
+[[lean_lib]]
+name = "BandStrict"
+
+[[lean_lib]]
+name = "OptimalRectangle"
