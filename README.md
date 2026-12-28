@@ -82,6 +82,16 @@ julia --project=. examples/three_bands/save_bounded_function.jl 12 -3 -1.08 -1 1
 julia --project=. -t auto bin/volumes.jl 2 3 11 --csv volumes.csv
 ```
 
+Для рода 1 [явные вершины через тета-константы](docs/volumes-genus-one.md) разбивают область на треугольники.
+[Интерактивный рисунок](docs/genus-one.html) позволяет двигать оба конца дырки и менять высоту плитки.
+Скачайте файл HTML и откройте его в браузере.
+
+```bash
+julia --project=. bin/genus_one.jl nodes 3 --bounds 0.15625 1
+julia --project=. -t auto bin/genus_one.jl volume 2 3 4 11
+julia --project=. -t auto bin/genus_one.jl wp 2 3 11
+```
+
 [Результаты и нормировки](docs/volumes.md) · [Критерий рода](docs/volumes-genus.md) · [Доказательство асимптотик](docs/volumes-asymptotics.md) · [Численная таблица](data/three_bands/volumes.csv)
 
 ## Рациональная функция на трёх полосах

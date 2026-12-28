@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три полосы · Область рода 1</title>
+<style>
+:root{color-scheme:light;--text:#142f40;--muted:#516b76;--green:#00695c;--mint:#c8eee2;--brick:#a04414;--grey:#e0e9eb;--paper:#f5f8f8;--blue:#314fa4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.48 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1090px,96%);margin:0 auto;padding:24px 12px 40px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(27px,4vw,40px)/1.2 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:18px;font-weight:650}
+p,small,summary{color:var(--muted)}
+p{font-size:15px}
+header p{max-width:75ch;margin:9px 0 18px}
+sup,sub{line-height:.7}
+.controls,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.controls{margin:0 0 16px;grid-template-columns:1fr 1fr 1fr}
+.controls label{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px;flex-wrap:wrap}
+.controls output{font-weight:700;color:var(--green);font-size:18px}
+input[type=range]{display:block;width:100%;margin:7px 0 0;height:22px;accent-color:var(--green)}
+select,button{font:inherit;color:var(--text);background:white;border:1px solid #bed3d5;border-radius:8px;padding:7px 10px}
+button{cursor:pointer;font-size:14px}
+button:hover{background:#e8f7f1;border-color:var(--green)}
+button:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #5891da;outline-offset:3px}
+select{width:100%;margin-top:5px;font-size:14px;padding-block:6px}
+.card{background:white;border:1px solid var(--grey);border-radius:16px;padding:19px;min-width:0}
+.row{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+.legend{font-size:13px;gap:14px;display:flex;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:'';width:12px;height:12px;background:var(--mint);border:1px solid #00796a;border-radius:3px}
+.legend span+span::before{background:#fce5d2;border-color:#cc8459}
+.formula{font:19px/1.4 Georgia,serif}
+svg{display:block;width:100%;font-family:system-ui,sans-serif;overflow:visible}
+#plot,#strip{touch-action:none;cursor:crosshair;user-select:none}
+#plot{max-width:460px;margin:6px auto}
+#strip{margin:2px 0}
+#tile{margin:8px auto 0;max-height:300px}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:10px;align-items:center}
+.info{width:100%;font-size:14px}
+.info div{padding:6px 0;border-bottom:1px solid var(--grey)}
+.info strong{font-size:15px}
+.notice{padding:11px 14px;background:#e6f8f1;border-radius:10px;color:var(--green);margin:12px 0}
+.notice.no{background:#fff0e4;color:var(--brick)}
+.notice p{font-size:14px;color:inherit;margin-top:3px}
+.callout{font-size:13px;margin:5px 0}
+.rule{color:var(--green)}
+#scaleLabel{margin:8px 0;min-height:44px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.actions button{flex:auto}
+#values{font-size:15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0;color:var(--blue)}
+details{margin-top:15px}
+summary{cursor:pointer;font-size:15px;font-weight:600}
+details p{margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;margin-top:12px}
+th,td{border-bottom:1px solid var(--grey);padding:7px 5px}
+th{font-weight:550;color:var(--muted)}
+tr.in{background:#fff1e7;color:var(--brick)}
+tr.active{background:#e6f8f1}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#eef4fa}
+.table{overflow-x:auto}
+#hint{font-size:13px}
+@media(max-width:820px){.pair{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls>div:last-child{grid-column:span 2}main{max-width:565px;padding:18px 4px}.card{padding:15px}.pair .card:first-child{order:2}.legend{margin-top:4px}#tile{max-height:250px}#scaleLabel{min-height:0}}
+@media(max-width:400px){.card{padding:12px}.info strong{font-size:13px}.info{font-size:13px}.formula{font-size:17px}table{font-size:12px}.controls label{font-size:13px}.controls{gap:10px}.controls label{display:grid;gap:2px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Три полосы. Когда сохраняется род 1?</h1>
+<p>На отрицательном луче приближаем −1, на [A, B] и [C, 1] приближаем +1. Веса равны. Попробуйте поместить открытый интервал (B, C) между двумя соседними точками альтернанса.</p>
+</header>
+<section class="controls card" aria-label="Параметры прямоугольника">
+<div><label for="n">Степень n <output id="no"></output></label><input id="n" type="range" min="1" max="20" value="4"></div>
+<div><label for="tau">Высота плитки τ <output id="to"></output></label><input id="tau" type="range" min="0.05" max="1.60" step="0.01" value="0.50"></div>
+<div><label for="scale">Шкала на [A, 1]</label><select id="scale"><option value="auto">Автоматическая</option><option value="lin">Линейная</option><option value="log">Логарифмическая</option></select></div>
+</section>
+<div class="pair">
+<section class="card">
+<h2>От высоты jτ к контакту X<sub>j</sub></h2>
+<p class="callout">Прямоугольник ширины 2 показан схематически. Нажмите на горизонталь, чтобы выбрать контакт.</p>
+<div class="scene">
+<svg id="tile" viewBox="0 0 208 272" role="img" aria-label="Плитки и горизонтали альтернанса"></svg>
+<div class="info">
+<div id="ratio"></div>
+<div id="endpoint"></div>
+<div id="contact"></div>
+<div id="slit"></div>
+</div>
+</div>
+<div class="row"><strong>Положительные полосы</strong><small> D = 1</small></div>
+<svg id="strip" viewBox="0 0 460 108" aria-label="Подвижные границы двух положительных отрезков" role="img"></svg>
+<div id="values"></div>
+<p class="callout">Синие точки B и C можно двигать. Контакты X<sub>j</sub> отмечены на оси. Знаки + и − обозначают чередование ошибки с точностью до общей смены знака.</p>
+<div class="actions">
+<button type="button" id="between">Между контактами</button>
+<button type="button" id="across">Накрыть контакт</button>
+</div>
+</section>
+<section class="card">
+<div class="row"><h2>Положение зазора</h2>
+<div class="legend"><span>Род 1</span><span>Род 1 исключён</span></div></div>
+<div class="notice" id="result" aria-live="polite"></div>
+<p id="scaleLabel"></p>
+<svg viewBox="0 0 448 428" id="plot" role="img" tabindex="0" aria-label="Область допустимых пар B, C. Стрелки вправо и влево изменяют B, вверх и вниз изменяют C."></svg>
+<p id="hint">Выберите точку над диагональю. Клавиши ← → двигают B, ↑ ↓ двигают C. Зелёные треугольники включают стороны, на которых B или C совпадает с контактом. Всегда A &lt; B &lt; C &lt; 1.</p>
+</section>
+</div>
+<details class="card" open>
+<summary>Координаты точек альтернанса</summary>
+<p id="tableNote"></p>
+<div class="table"><table><thead><tr><th>j</th><th>Высота jτ</th><th>X<sub>j</sub></th><th>u(X<sub>j</sub>)</th><th>В зазоре</th></tr></thead><tbody id="contacts"></tbody></table></div>
+</details>
+<details class="card">
+<summary>Формулы и нормировка</summary>
+<p>Рассматривается глобальная минимаксная задача для вещественных рациональных функций степени не выше n. Введём отношение сторон h = nτ/2 и тета-константу с вещественной характеристикой</p>
+<p class="formula">Θ<sub>a</sub>(h) = ∑<sub>m∈ℤ</sub> exp(−πh(m + a)²).</p>
+<p>При D = 1 начало положительного отрезка и его контакты равны</p>
+<p class="formula">A = [Θ<sub>1/2</sub>(h) / Θ<sub>0</sub>(h)]⁴,</p>
+<p class="formula">X<sub>j</sub> = √A [Θ<sub>(n−j)/(2n)</sub>(h) / Θ<sub>j/(2n)</sub>(h)]².</p>
+<p>В частности, X<sub>0</sub> = A, X<sub>n</sub> = 1 и X<sub>j</sub>X<sub>n−j</sub> = A. При h &lt; 1 программа применяет преобразование Пуассона и вычисляет разности тета-функций по формулам сложения. Это позволяет различать контакты даже тогда, когда A и 1 округляются к одному числу.</p>
+<p>Геометрическая площадь треугольников на этом рисунке зависит от выбранной шкалы. Для объёмов Вейля–Петерсона и гиперболической метрики потребуются соответствующие плотности.</p>
+</details>
+</main>
+<script>
+'use strict';
+const el = id=>document.getElementById(id);
+const pi=Math.PI, exp=Math.exp, green='#00695c', blue='#314fa4', dark='#142f40', orange='#a04414';
+const format=(x,n=7)=>x.toLocaleString('ru-RU',{maximumSignificantDigits:n,useGrouping:false});
+const num=(x,p=7)=> x!==0 && Math.abs(x)<.0001 ? x.toExponential(p-1).replace('.',',').replace(/e-(\d+)/,(_,k)=>'·10⁻'+[...k].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]).join('')) : format(x,p);
+const text=(x,y,s,color=dark,size=14,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'">'+s+'</text>';
+const line=(x,y,X,Y,color,width=1,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const sub=k=>String(k).split('').map(a=>'₀₁₂₃₄₅₆₇₈₉'[a]).join('');
+// Return L=log(1/A) and stable affine coordinates (X_j-A)/(1-A).
+function parameters(n,tau) {
+  const h=n*tau/2, u=[0]; let L;
+  if(h>=1) {
+    function theta(a,signed=false) {
+      let r=0;
+      for(let m=0;m<8;m++) {
+        const d=pi*h*(2*m+1)*(1-2*a);
+        r+=exp(-pi*h*(m+a)**2)*(signed ? (m%2?-1:1)*(-Math.expm1(-d)) : 1+exp(-d));
+      }
+      return r;
+    }
+    const half=theta(.5), zero=theta(0), signed=theta(0,true);
+    L=4*Math.log(zero/half);
+    for(let j=1;j<n;j++){
+      const s=j/n;
+      u.push((theta((1-s)/2,true)*half/(signed*theta(s/2)))**2);
+    }
+  } else {
+    const q=exp(-pi/h);
+    function three(t) {
+      let r=1;
+      for(let m=1;m<=8;m++) r+=2*q**(m*m)*Math.cos(m*pi*t);
+      return r;
+    }
+    // theta1(pi*t/2) divided by 2 q^(1/4).
+    function one(t) {
+      let r=0;
+      for(let m=0;m<8;m++) r+=(m%2?-1:1)*q**(m*(m+1))*Math.sin((m+.5)*pi*t);
+      return r;
+    }
+    let odd=0;
+    for(let m=1;m<=7;m+=2) odd+=q**(m*m);
+    L=-4*Math.log1p(-4*odd/three(0));
+    const four=three(1), two=one(1);
+    for(let j=1;j<n;j++) u.push((one(j/n)*four/(two*three(j/n)))**2);
+  }
+  u.push(1);
+  return {n,tau,h,L,A:exp(-L),delta:-Math.expm1(-L),u};
+}
+let P,logarithmic,nodes,selected=1,b=.17,c=.32;
+function axis(u) {return logarithmic ? Math.log1p(u*P.delta/P.A)/P.L : u}
+function affine(v) {return logarithmic ? exp(-P.L*(1-v))*(-Math.expm1(-P.L*v))/P.delta : v}
+function number(u,prec=7) {
+  if(u===1)return '1';
+  const d=P.delta*(1-u);
+  if(d<.00001)return '1 − '+num(d,Math.min(prec,6));
+  return num(P.A+P.delta*u,prec);
+}
+function contactIndices(B,C,X) {
+  const ids=[];
+  for(let j=1;j<X.length-1;j++) if(B<X[j] && X[j]<C)ids.push(j);
+  return ids;
+}
+function reset(preserve=false) {
+  let bb,cc;
+  if(preserve){bb=affine(b);cc=affine(c)}
+  P=parameters(+el('n').value,+el('tau').value);
+  logarithmic=el('scale').value==='log'||(el('scale').value==='auto'&&P.L>2);
+  nodes=P.u.map(axis);nodes[0]=0;nodes[P.n]=1;
+  if(preserve){b=axis(bb);c=axis(cc)}
+  selected=Math.min(P.n-1,Math.max(1,selected));
+  el('no').textContent=P.n;
+  el('to').textContent=P.tau.toFixed(2).replace('.',',');
+  el('across').disabled=P.n===1;
+  el('across').hidden=P.n===1;
+  el('ratio').innerHTML='Отношение сторон<br><strong>h = nτ/2 = '+format(P.h)+'</strong>';
+  el('endpoint').innerHTML='<strong>A = '+number(0)+'</strong><br>1 − A = '+(P.A<1e-5?'1 − '+num(P.A):num(P.delta)) ;
+  el('scaleLabel').innerHTML= (logarithmic?'Логарифмическая шкала <b>u(x) = ln(x/A) / ln(1/A)</b>.':'Линейная шкала <b>u(x) = (x − A)/(1 − A)</b>.')+' На обеих осях A соответствует 0, а D соответствует 1.';
+  el('tableNote').textContent='Выберите строку, чтобы отметить соответствующую высоту. Числа в таблице округлены.';
+  render();
+}
+function render(){
+  const {n,tau,u}=P, ids=contactIndices(b,c,nodes),yes=!ids.length;
+  let j=0;
+  while(j<n-1 && b>=nodes[j+1])j++;
+  const result=el('result');
+  result.className='notice'+(yes?'':' no');
+  result.innerHTML=yes?'<strong>Род 1 сохраняется</strong><p>X'+sub(j)+' ≤ B &lt; C ≤ X'+sub(j+1)+'. Все контакты сохранены.</p>':'<strong>Род 1 исключён</strong><p>В зазоре '+(ids.length===1?'лежит контакт ':'лежат контакты ')+ids.map(j=>'X'+sub(j)).join(', ')+'.</p>';
+  const y=k=>238-210*k/n;
+  let tile='';
+  for(let k=0;k<n;k++)tile+='<rect x="21" y="'+y(k+1)+'" width="115" height="'+210/n+'" fill="'+(k===j&&yes?'#c8eee2':k%2?'#f4f8fc':'#eaf1f8')+'"/>';
+  tile+=line(21,28,21,238,dark,1.7)+line(136,28,136,238,green,2.6);
+  for(let k=0;k<=n;k++){
+    const col=selected===k?blue:ids.includes(k)?orange:dark;
+    tile+='<g data-contact="'+k+'" style="cursor:pointer">'+line(21,y(k),136,y(k),selected===k?blue:'#93acb6',selected===k?2:1)+dot(136,y(k),k===selected?4:2.5,col);
+    if(k===selected||k===0||k===n||n<=10||((k%2===0)&&Math.abs(selected-k)>1&&n-k>1))
+      tile+=text(147,y(k)+4,'X'+sub(k),col,n>10?11:13,'start');
+    tile+=line(12,y(k),194,y(k),'transparent',Math.min(20,210/n))+'</g>';
+  }
+  tile+=text(80,262,'ширина 2','#516b76',13);
+  if(selected>0&&selected<n)tile+=line(95,y(selected),132,y(selected),orange,3,'stroke-dasharray="4 3" pointer-events="none"');
+  el('tile').innerHTML=tile;
+  el('contact').innerHTML='j = '+selected+' · jτ = '+format(selected*tau)+'<br><strong>X'+sub(selected)+' = '+number(u[selected])+'</strong>';
+  el('slit').innerHTML=selected>0&&selected<n?'<small>Если укоротить отмеченный разрез до нуля, обе его кромки сойдутся в X'+sub(selected)+'.</small>':'<small>Выбран угол прямоугольника.</small>';
+  const pos=x=>22+416*x;
+  let strip=line(22,51,438,51,'#c7d7de',2)+line(22,51,pos(b),51,green,8)+line(pos(c),51,438,51,green,8);
+  let crowded=false;
+  for(let k=0;k<=n;k++) {
+    const x=pos(nodes[k]),col=ids.includes(k)?orange:selected===k?blue:dark;
+    strip+=line(x,40,x,62,col,1.5);
+    if((k===0||pos(nodes[k-1])<x-13)&&(k===n||pos(nodes[k+1])>x+13)) strip+=text(x,30,k%2?'−':'+',col,17);
+    else crowded=true;
+    if(k===selected)strip+=dot(x,51,4,orange);
+  }
+  strip+=text(22,84,'A')+text(438,84,'1');
+  strip+=dot(pos(b),51,7,blue)+dot(pos(c),51,7,blue);
+  if(b>.05 && c<.95 && c-b>.05) strip+=text(pos(b),84,'B',blue)+text(pos(c),84,'C',blue);
+  if(crowded)strip+=text(230,103,'Близкие метки разделены в таблице','#516b76',12);
+  el('strip').innerHTML=strip;
+  el('values').innerHTML='<b>B = '+number(affine(b))+'</b><b>C = '+number(affine(c))+'</b>';
+  const px=x=>48+355*x,py=x=>374-355*x;
+  let plot='<rect x="48" y="19" width="355" height="355" fill="#f3f6f7"/><path d="M48 374 V19 H403Z" fill="#fce5d2"/>';
+  for(let k=0;k<n;k++){
+    const l=nodes[k],r=nodes[k+1];
+    plot+='<path d="M'+px(l)+' '+py(l)+' V'+py(r)+' H'+px(r)+'Z" fill="'+(yes&&j===k?'#81d4bc':'#c8eee2')+'" stroke="#00796a" stroke-width="1"/>';
+    if((r-l)*355>44 && !(yes&&k===j))plot+=text(px(l+(r-l)/3),py(r-(r-l)/3)+4,'j='+k,green,12);
+  }
+  for(let k=0;k<=4;k++){
+    const t=k/4;
+    plot+=line(px(t),19,px(t),374,'#233c5a',.6,'opacity=".2"')+line(48,py(t),403,py(t),'#233c5a',.6,'opacity=".2"');
+    plot+=text(px(t),394,format(t),dark,13)+text(39,py(t)+4,format(t),dark,13,'end');
+  }
+  plot+=line(48,19,48,374,dark,1.3)+line(48,374,403,374,dark,1.3)+line(48,374,403,19,dark,1.4);
+  plot+=text(68,13,'u(C)',dark,14)+text(382,420,'u(B)',dark,14)+text(316,301,'B ≥ C','#7c8f99',16);
+  plot+=line(px(b),374,px(b),py(c),blue,1.3,'stroke-dasharray="5 4"')+line(48,py(c),px(b),py(c),blue,1.3,'stroke-dasharray="5 4"');
+  plot+=dot(px(b),py(c),8,'white')+dot(px(b),py(c),5.5,blue);
+  plot+=text(229,417,'('+format(b,4)+' ; '+format(c,4)+')',blue,13);
+  el('plot').innerHTML=plot;
+  el('contacts').innerHTML=u.map((v,k)=>'<tr data-contact="'+k+'" class="'+(k===selected?'active':ids.includes(k)?'in':'')+'"><td>'+k+'</td><td>'+format(tau*k)+'</td><td>'+number(v,10)+'</td><td>'+num(nodes[k],8)+'</td><td>'+(ids.includes(k)?'да':'нет')+'</td></tr>').join('');
+}
+function choose(e) {
+  const target=e.target.closest('[data-contact]');
+  if(target) {selected=+target.dataset.contact;render()}
+}
+function preset(across) {
+  const n=P.n, j=Math.max(0,Math.min(selected,n-1));
+  if(!across||n===1) {
+    const l=nodes[j],r=nodes[j+1];b=l+(r-l)/4;c=r-(r-l)/4;
+  } else {
+    selected=Math.max(1,j);b=(nodes[selected-1]+nodes[selected])/2;c=(nodes[selected]+nodes[selected+1])/2;
+  }
+  render();
+}
+function update(x,y) {
+  if(!(0<x && x<y && y<1))return;
+  b=x;c=y;render();
+}
+function bind(svg,plot) {
+  let handle=null;
+  function move(e,down=false) {
+    if(!down && handle===null)return;
+    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const x=plot?(point.x-48)/355:(point.x-22)/416;
+    if(down){handle=Math.abs(x-b)<=Math.abs(x-c)?'b':'c';svg.setPointerCapture(e.pointerId)}
+    if(plot)update(x,(374-point.y)/355);
+    else if(handle==='b')update(x,c);
+    else update(b,x);
+  }
+  svg.addEventListener('pointerdown',e=>move(e,true));
+  svg.addEventListener('pointermove',e=>move(e));
+  svg.addEventListener('lostpointercapture',()=>handle=null);
+}
+for(const id of ['n','tau'])el(id).addEventListener('input',()=>reset());
+el('scale').addEventListener('change',()=>reset(true));
+el('tile').addEventListener('click',choose);el('contacts').addEventListener('click',choose);
+el('between').onclick=()=>preset(false);el('across').onclick=()=>preset(true);
+bind(el('plot'),true);bind(el('strip'),false);
+el('plot').addEventListener('keydown',e=>{
+ const step=e.shiftKey?.001:.01;
+ const offsets={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,step],ArrowDown:[0,-step]};
+ if(e.key in offsets){e.preventDefault();const [x,y]=offsets[e.key];update(b+x,c+y)}
+});
+reset();preset(false);
+</script>
+</body>
+</html>
