@@ -6,6 +6,8 @@
 
 [Род 1 и вершины треугольников](volumes-genus-one.md) · [Интерактивный рисунок](genus-one.html) · [Второй член и дзета-функция](volumes-genus-one-asymptotics.md) · [Сокращение второго члена WP](volumes-genus-one-wp.md)
 
+[Мера Хаара на $SU(6)$ и сравнение трёх мер](volumes-haar.md) · [Точная спектральная плотность](volumes-haar-density.md) · [Асимптотика вероятностей](volumes-haar-asymptotics.md)
+
 ## Постановка
 
 Пусть отрезки лежат на одной вещественной проективной прямой.
