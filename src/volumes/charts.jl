@@ -23,7 +23,7 @@ end
 
 # r=s². At s=0 one neck is pinched. The WP measure there factors into
 # the measures for the two components and the limiting normal density.
-function wp_sample(tree,rs,scale,h)
+function wp_sample(tree,rs,scale,h,density=wp_density)
     parts = zeros(Int,4)
     logs = zeros(4)
     parts[first(tree)[1]]=1
@@ -45,7 +45,7 @@ function wp_sample(tree,rs,scale,h)
     for p=1:np
         l = logs[parts.==p]
         length(l)==1 && continue
-        jac *= wp_density(l;h)
+        jac *= density(l;h)
     end
     jac
 end
@@ -73,12 +73,18 @@ function wp_grid(trees,m,scale,h; neck=42.)
     lo = scale/(neck+scale)
     nodes = [0.; [lo+(1-lo)*sinpi(k/(2(m-1)))^2 for k in 0:m-1]]
     w = wp_weights(nodes)
+    wp_quadrature(trees,nodes,w,scale,h)
+end
+
+# Both quadratures use r=s² nodes with weights for integration in s.
+function wp_quadrature(trees,nodes,w,scale,h,density=wp_density)
+    m = length(nodes)-1
     table = [zeros(m+1,m+1,m+1) for t in trees]
     jobs = [(t,I) for t in eachindex(trees) if trees[t][1][1]<=2 for I in CartesianIndices(table[1])]
     Threads.@threads for k in eachindex(jobs)
         t,I = jobs[k]
         rs = ntuple(j->nodes[I[j]],3)
-        table[t][I] = wp_sample(trees[t],rs,scale,h)
+        table[t][I] = wp_sample(trees[t],rs,scale,h,density)
     end
     for (t,tree) in enumerate(trees)
         first(tree)[1]<=2 && continue

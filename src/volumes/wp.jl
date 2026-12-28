@@ -84,41 +84,58 @@ end
 @inline wp_moment(g,c,s::NTuple{N,Float64}) where N =
     ntuple(j->muladd(g[j],c,s[j]),Val(N))
 
-function wp_transfer(iv, q, h, ::Val{N}) where N
+function wp_transfer(iv, q, h, ::Val{N}, ubuf) where N
     nl,nodes = iv
-    u,du,v,dv = 1.,0.,-nl*h,1.
-    s0 = s1 = s2 = ntuple(i->0.,Val(N))
+    resize!(ubuf,length(nodes))
+    u,du=1.,0.
     positive = true
-    @inbounds for node in nodes
+    @inbounds for k in eachindex(nodes)
+        node=nodes[k]
         V = node.base
         for j in 1:N
-            V += node.grad[j]*q[j]
+            V = muladd(node.grad[j],q[j],V)
         end
         f = 1/(1-h*h*V/12)
         kick = h*f*V
-        # First variation of the product of transfer matrices.
-        c = h*f*f
-        s0 = wp_moment(node.grad,c*u*u,s0)
-        s1 = wp_moment(node.grad,c*u*v,s1)
-        s2 = wp_moment(node.grad,c*v*v,s2)
+        ubuf[k]=u
         du = muladd(kick,u,du)
-        dv = muladd(kick,v,dv)
         u = muladd(h,du,u)
-        v = muladd(h,dv,v)
-        positive &= u > 0
+        positive &= u>0
     end
-    wp_scatter(dv/du, u/du-(length(nodes)-nl)*h, du, positive, s0,s1,s2, Val(N))
+    # Start a second solution at the right end. Forming it instead as
+    # E*u-B*v would subtract large, nearly equal terms in a long neck.
+    ur,dur=1.,0.
+    s0=s1=s2=ntuple(i->0.,Val(N))
+    @inbounds for k=length(nodes):-1:1
+        node=nodes[k]
+        V = node.base
+        for j in 1:N
+            V = muladd(node.grad[j],q[j],V)
+        end
+        f = 1/(1-h*h*V/12)
+        kick = h*f*V
+        c=h*f*f
+        s0 = wp_moment(node.grad,c*ubuf[k]*ubuf[k],s0)
+        s1 = wp_moment(node.grad,c*ubuf[k]*ur,s1)
+        s2 = wp_moment(node.grad,c*ur*ur,s2)
+        dur = muladd(kick,ur,dur)
+        ur = muladd(h,dur,ur)
+        positive &= ur>0
+    end
+    # In the reverse sweep dur measures slope towards the left. The
+    # discrete Wronskian gives dur = du after all kicks.
+    wp_scatter(ur/dur-(nl+1)*h, u/du-(length(nodes)-nl)*h, du, positive, s0,s1,s2, Val(N))
 end
 
 function wp_scatter(left,right,du,positive,s0,s1,s2,::Val{N}) where N
-    dl = ntuple(j->-s2[j]+left*(2s1[j]-left*s0[j]),Val(N))
+    dl = ntuple(j->-s2[j]/du^2,Val(N))
     dr = ntuple(j->-s0[j]/du^2,Val(N))
-    dw = ntuple(j->left*s0[j]-s1[j],Val(N))
+    dw = ntuple(j->s1[j]/du,Val(N))
     (;left,right,logw=log(abs(du)),dl,dr,dw,ok=positive && du>0)
 end
 
-function wp_residual(logs, coeffs, q, h, order::Val{N}) where N
-    t = [wp_transfer(iv,q,h,order) for iv in coeffs]
+function wp_residual(logs, coeffs, q, h, order::Val{N}, ubuf=Float64[]) where N
+    t = [wp_transfer(iv,q,h,order,ubuf) for iv in coeffs]
     F = [logs[i]-logs[i+1]+t[i].right-t[i+1].left for i=1:N]
     W = [v.logw for v in t]
     Fq = [t[i].dr[j]-t[i+1].dl[j] for i=1:N,j=1:N]
@@ -128,7 +145,8 @@ end
 
 function wp_solve(logs, q, h, order; verbose=false)
     coeffs = wp_coefficients(logs, order, h)
-    t = wp_residual(logs,coeffs,q,h,order)
+    ubuf = Float64[]
+    t = wp_residual(logs,coeffs,q,h,order,ubuf)
     t.ok || return nothing
     for _ in 1:35
         err = norm(t.F,Inf)
@@ -138,7 +156,7 @@ function wp_solve(logs, q, h, order; verbose=false)
         found = false
         for j in 0:20
             q1 = q - step*2.0^(-j)
-            t1 = wp_residual(logs,coeffs,q1,h,order)
+            t1 = wp_residual(logs,coeffs,q1,h,order,ubuf)
             if t1.ok && norm(t1.F,Inf) < err
                 found = true
                 q,t = q1,t1
