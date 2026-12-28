@@ -3,9 +3,26 @@ module TestHaarVolumes
 using Test, LinearAlgebra, Random
 include(joinpath(@__DIR__,"..","bin","haar_volumes.jl"))
 include(joinpath(@__DIR__,"..","bin","haar_exact.jl"))
+include(joinpath(@__DIR__,"..","bin","haar_constants.jl"))
 using .HaarVolumes: HaarOne, HaarTwo, HaarMC, probabilities
 
 @testset "Haar measure on the three-band chamber" begin
+    @testset "closed forms from the rational coefficient table" begin
+        @test_throws ArgumentError HaarConstants.probability(4)
+        @test_throws ArgumentError HaarConstants.probability(2;digits=0)
+        refs = ("0.3947441599530435968703059428340964715922757312022248498743288457202806196112539769686424075572719812",
+                "0.5618972904206845387093164541080192152349879391466629076779355318859913436217936092917094349498060010")
+        for (i,s) in enumerate(refs)
+            original=precision(BigFloat)
+            y=HaarConstants.probability(i+1;digits=110)
+            @test precision(BigFloat)==original
+            setprecision(BigFloat,512) do
+                @test abs(y-parse(BigFloat,s)) < big"1e-100"
+                @test abs(y-HaarConstants.probability(i+1;digits=50)) < big"1e-55"
+            end
+            @test Float64(y) ≈ HaarOne.probability(i+1;order=24) atol=5e-12
+        end
+    end
     @testset "exact density and positive orbit integral" begin
         for (A,B,C,ref) in ((1//4,1//2,3//4,16.068279487668303),
                            (1//8,3//8,5//8,9.19310245700270),
