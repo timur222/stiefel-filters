@@ -8,10 +8,11 @@ using .HaarVolumes: HaarOne, HaarTwo, HaarMC, probabilities
 
 @testset "Haar measure on the three-band chamber" begin
     @testset "closed forms from the rational coefficient table" begin
-        @test_throws ArgumentError HaarConstants.probability(4)
+        @test_throws ArgumentError HaarConstants.probability(5)
         @test_throws ArgumentError HaarConstants.probability(2;digits=0)
         refs = ("0.3947441599530435968703059428340964715922757312022248498743288457202806196112539769686424075572719812",
-                "0.5618972904206845387093164541080192152349879391466629076779355318859913436217936092917094349498060010")
+                "0.5618972904206845387093164541080192152349879391466629076779355318859913436217936092917094349498060010",
+                "0.3210635178958614909629338496768220589988446452518323499834432702185248668952153772430533173974383415")
         for (i,s) in enumerate(refs)
             original=precision(BigFloat)
             y=HaarConstants.probability(i+1;digits=110)

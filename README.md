@@ -105,11 +105,13 @@ julia --project=. bin/haar_exact.jl 1/4 1/2 3/4 --exact
 ```
 
 Для степеней 2 и 3 [точные формулы](docs/volumes-haar-constants.md) выражают долю рода 1 через логарифмы, $\pi$, $\zeta(3)$ и классические полилогарифмы.
-[Доказательство](docs/volumes-haar-mellin.md) включает сведение к одному интегралу для произвольной степени.
+При [степени 4](docs/volumes-haar-level8.md) добавляются постоянная Каталана и $\log(1+\sqrt2)$.
+[Общая формула и значения для степеней 4–10](docs/volumes-haar-general.md) включают явные эллиптические модели степеней 5 и 6.
+Для любой степени получены [одномерный интеграл](docs/volumes-haar-mellin.md) и [ряд с оценкой остатка](docs/volumes-haar-series.md).
 [Коэффициенты асимптотики](docs/volumes-haar-elliptic.md) вычисляются рядами по степеням $e^{-\pi}$ с оценкой остатка.
 
 ```bash
-julia --project=. bin/haar_constants.jl 2 3 --digits 80
+julia --project=. bin/haar_constants.jl 2 3 4 --digits 80
 ```
 
 ## Рациональная функция на трёх полосах

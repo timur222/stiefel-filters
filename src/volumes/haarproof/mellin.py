@@ -37,12 +37,12 @@ def H(k):
     return [(p, j, c) for j in range(2) for p, c in h[j].items() if c]
 
 
-def polynomial(a):
-    w = [P([1])]
+def polynomial(a, ring=P):
+    w = [ring([1])]
     for t in a:
         w = mul(w, [t * t, 2 * t, 1])
     h = [H(k) for k in range(len(w) + 2)]
-    g = defaultdict(P)
+    g = defaultdict(ring)
     for i in range(len(w)):
         for j in range(i, len(w)):
             h0 = defaultdict(Q)
@@ -54,14 +54,15 @@ def polynomial(a):
             for (p, l), c in h0.items():
                 if c:
                     g[i + j + 2, p, l] += y * c
-    out = defaultdict(P)
+    out = defaultdict(ring)
     for (d, p, l), c in g.items():
         for k in range(13):
             u, v = p + k + 1, d - p + 13 - k
             out[u, v, l] += c * (comb(12, k) * (-1) ** (k + u + v))
     # Coefficients here include the signs (-1)^(p+q) in the Mellin product.
-    for (p, q, j), c in out.items():
-        assert out[q, p, j] == (-1) ** j * c
+    if ring is P:
+        for (p, q, j), c in out.items():
+            assert out[q, p, j] == (-1) ** j * c
     return {k: v for k, v in out.items() if v}
 
 
@@ -80,6 +81,13 @@ def anchors(case):
         # ell=x^2, h=x(2+x)/(1+2x)
         # ell/h=x(1+2x)/(2+x), (ell-A)/(h-A)=x/(2+x), (1-ell)/(1-h)=1+2x
         return [x, x * (1 + 2 * x), 2 + x, (1 + 2 * x) * (2 + x)]
+    if case == "4r":
+        u = (1 - x) * (1 + x) ** 3
+        v = (1 + x**2) * (1 + 2 * x - x**2)
+        return [4 * x * u, 4 * x * v, u * v]
+    if case == "4m":
+        u, v = 1 + x**2, 1 + 2 * x - x**2
+        return [x * (1 - x) * v, x * (1 + x) * u, (1 - x) * u, (1 + x) * v]
     raise ValueError(case)
 
 
@@ -95,11 +103,11 @@ def jac(a):
     return r if r(Q(1, 2)) > 0 else -r
 
 
-def weights(a, i, pmin):
+def weights(a, i, pmin, ring=P):
     t = a[i]
     # One common polynomial denominator for all t^p W_t(p+s).
     den = t ** (6 - pmin)
-    v = [P([1])]
+    v = [ring([1])]
     for j, u in enumerate(a):
         if j == i:
             continue
@@ -107,7 +115,7 @@ def weights(a, i, pmin):
         den *= d**11
         v = mul(v, [(-1) ** k * comb(5 + k, 5) * d ** (5 - k) for k in range(6)])[:6]
     # Binomial factor binom(b-s-1,b-1) = prod_{k=1}^{b-1}(1-s/k).
-    w = [P() for _ in range(6)]
+    w = [ring() for _ in range(6)]
     f = [Q(1)]
     for b in range(1, 7):
         y = v[6 - b] * t ** (6 - b)
@@ -116,9 +124,10 @@ def weights(a, i, pmin):
         f = mul(f, [Q(1), -Q(1, b)])
 
     def shift(p):
+        scale = t ** (p - pmin)
         return [
             sum(c * comb(j, k) * p ** (j - k) for j, c in enumerate(w) if j >= k)
-            * t ** (p - pmin)
+            * scale
             for k in range(6)
         ]
 
