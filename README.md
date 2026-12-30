@@ -214,6 +214,9 @@ julia --project=. bin/fourbands.jl glue 6 0.65 \
 
 [Формулы и команды](docs/four_bands/glued.md) · [Схема склеек](docs/four_bands/glued-13.svg) · [График](docs/four_bands/glued-13.png) · [Увеличенный фрагмент](docs/four_bands/glued-13-zoom.png)
 
+[Можно ли представить так любую наилучшую дробь?](docs/four_bands/rectangle-factorization.md) Доказательство на английском языке и явные контрпримеры степеней 2 и 7.
+[Критерий однозначности развёртки и другие примеры на русском языке](docs/four_bands/polygon-lift.md).
+
 [Доказательство тета-представления для общей склейки](lean/theta-representation.md) даёт обе карты, условия на периоды и пример степени 3. [Проверка формул на Julia](tools/diagnostics/check_theta_lift.jl) использует функции проекта для тета-рядов и обращения в якобиане.
 
 [Доказательства в Lean](lean/README.md) включают построение карты прямоугольника через тета-функции Якоби и [оценку числа ветвлений для оптимизатора](lean/OptimalRectangle.lean). [Формула обратного отображения](lean/MarkedCover.lean) проверена при [явно перечисленных геометрических гипотезах](lean/theta-representation.md#93-какие-предпосылки-остаются).
