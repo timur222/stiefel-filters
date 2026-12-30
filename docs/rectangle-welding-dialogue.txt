@@ -3808,3 +3808,118 @@ git pull
 julia --project=. bin/haar_constants.jl 4 --digits 80
 uv run --with python-flint==0.9.0 python bin/haar_nome.py 5 --order 170 --p-order 157 --split 1.8 --load data/three_bands/haar-nome-5.tsv
 ```
+
+[Пользователь]
+Исправляй мой английсий, если я пишу неправильно.
+
+[Codex]
+Хорошо. Если ты пишешь на английском с ошибками, я буду сначала давать исправленный вариант, кратко объяснять ошибки, а затем отвечать по существу.
+
+[Пользователь]
+Let us consider the next problem. Assume that we have pairwise disjoint pass bands and stop bends. Prove or disprove that any solution of Zolotarev problem on thes intervals (rational uniform aproximation of piecewise constant function) is represented by a composition of map from rectangular with sides 2 and \tau to halphplain, and map from halphplain to polygone, constructed from such rectangulars
+
+[Codex]
+I’ll check the precise hypotheses of the representation theorem and how the two maps compose. I’ll also give you a corrected English version of the question.
+
+[Codex]
+For a planar polygon, there’s a counterexample of degree two on four bands. I’ve checked global optimality even when competitors have poles in the gaps. A disk made by gluing several sheets behaves differently, so I’ll give the precise statement for that case too.
+
+[Codex]
+I found a stronger counterexample. It rules out even overlapping sheets if they must share one complex coordinate. The proof uses a degree-seven rational function and a count of polynomial zeros. It works for every choice of the rectangle’s four corner values.
+
+[Codex]
+The zero count also gives exactly two minimizers in the degree-seven example. Both fail the rectangle test, so choosing a different minimizer cannot fix the problem. I’m adding the proof in English to the project, along with the construction that works when local coordinates may change sign.
+
+[Codex]
+The English proof is on GitHub. I checked the example symbolically and verified all 1,024 possible denominator sign patterns on the ten bands. The proof itself covers them in one argument.
+
+[Codex]
+**Corrected English**
+
+> Let us consider the following problem. Suppose we are given pairwise disjoint passbands and stopbands. Prove or disprove that every solution of the Zolotarev problem on these intervals (best uniform rational approximation of a piecewise constant function) can be written as the composition of a conformal map from the upper half-plane onto a polygon constructed from rectangles of width \(2\) and height \(\tau\), followed by the Schwarz reflection extension of a conformal map from one such rectangle onto the upper half-plane.
+
+*Rectangle* is the noun, and *rectangular* is the adjective. The standard spellings are *passbands*, *stopbands*, *half-plane*, *polygon* and *approximation*. I also put the maps in the order in which they act.
+
+## The answer depends on what you allow when gluing rectangles
+
+**The conjecture is false for a planar polygon.** It remains false even if sheets may overlap and branch, provided they share one single-valued holomorphic coordinate. If you allow local coordinates that can change sign around an interior vertex, the conjecture becomes true for every nonconstant real rational function.
+
+[Full proof in English on GitHub](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/rectangle-factorization.md)
+
+### 1. What prevents the factorization?
+
+Let \(S_0:\Pi\to\mathbb H\) map the rectangle \(\Pi=(-1,1)+i(0,\tau)\) conformally onto the upper half-plane. Write \(S\) for its Schwarz reflection extension.
+
+Each of the four corner values belongs to \(\widehat{\mathbb R}\). Every preimage of a corner value under \(S\) is a vertex of a reflected rectangle, where \(S\) has local degree two.
+
+Consequently, if
+\[
+R=S\circ W,\qquad W:\mathbb H\to\mathbb C
+\]
+with \(W\) single-valued and holomorphic, **every preimage in \(\mathbb H\) of a corner value must have even local degree**. Local degrees multiply under composition.
+
+### 2. A counterexample for every choice of the four corner values
+
+Consider the degree-seven fraction
+\[
+\boxed{R(z)=z+\frac{z}{z^2+1}-\sum_{j=1}^{4}\frac1{z-j}.}
+\]
+
+Define the bands and target by
+\[
+E=\{x\in\mathbb R:1/2\le |R(x)|\le3/2\},
+\qquad f(x)=\mathrm{sgn}\,R(x).
+\]
+
+Since
+\[
+R'(x)=\frac{x^4+x^2+2}{(x^2+1)^2}
++\sum_{j=1}^{4}\frac1{(x-j)^2}>0,
+\]
+each of the five real branches increases from \(-\infty\) to \(+\infty\). Thus \(E\) consists of ten disjoint intervals with alternating targets.
+
+Every finite real value has exactly five simple real preimages. The remaining two are a simple conjugate pair. The same holds for infinity, since the nonreal poles are \(\pm i\).
+
+So **every real projective value has a simple preimage in \(\mathbb H\)**. We cannot choose even one admissible corner value.
+
+### 3. Why is \(R\) globally optimal?
+
+Its error is \(1/2\). Suppose \(T=A/B\) of degree at most seven has strictly smaller error. Write \(R=P/Q\) and set
+\[
+U=AQ-BP,\qquad V=AP-\tfrac34 BQ.
+\]
+Both polynomials have degree at most 14.
+
+At each band endpoint, \(T\) lies strictly between \(R\) and \(3/(4R)\). These two values exchange places between the endpoints of each band. Hence both \(U\) and \(V\) change sign on every band. This accounts for at least 20 zeros in total.
+
+At every endpoint,
+\[
+\mathrm{sgn}(UV)=-f.
+\]
+Since the targets alternate, \(UV\) has another zero in each of the nine intervening gaps. Therefore
+\[
+\deg(UV)\ge20+9=29,
+\qquad
+\deg(UV)\le28.
+\]
+This contradiction proves global optimality, allowing arbitrary poles in the gaps.
+
+The [full proof](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/rectangle-factorization.md) handles equality as well. The only minimizers are \(R\) and \(3/(4R)\). Both fail the factorization test. The same construction works for every \(n\ge7\) by replacing \(4\) in the sum by \(n-3\).
+
+### 4. How to make the conjecture true
+
+Allow a disk \(P\) assembled from cut rectangles with partial edge gluings and local coordinate changes \(u\mapsto\pm u+c\) preserving the reflected map. Then every nonconstant real rational function of degree \(d\) admits a representation
+\[
+\mathbb H\xrightarrow{\ \Phi\ }P^\circ
+\xrightarrow{\ L\ }\widehat{\mathbb C},
+\qquad R=L\circ\Phi,
+\]
+using exactly \(d\) tiles.
+
+To construct it, cut both half-planes of values from their interior critical values to the boundary, using conjugate cuts. Each slit half-plane has \(d\) inverse branches of \(R\). Conjugation pairs the \(2d\) branches, and exactly \(d\) lie in the upper half-plane of the argument. Give each retained branch a rectangular tile and glue the banks and edge segments by analytic continuation. This reconstructs the original upper half-plane.
+
+The essential new feature is an **interior vertex of total angle \(\pi\)**. At a simple preimage \(z_0\) of a corner value, the local flat coordinate behaves like
+\[
+u-u_0\sim C\sqrt{z-z_0}.
+\]
+Going around \(z_0\) changes its sign. The function \(S(u)\) stays single-valued because it is even about the corner. This is precisely the geometry missing from a polygon with one global complex coordinate.
