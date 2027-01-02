@@ -3923,3 +3923,28 @@ The essential new feature is an **interior vertex of total angle \(\pi\)**. At a
 u-u_0\sim C\sqrt{z-z_0}.
 \]
 Going around \(z_0\) changes its sign. The function \(S(u)\) stays single-valued because it is even about the corner. This is precisely the geometry missing from a polygon with one global complex coordinate.
+
+[Пользователь]
+is it true that it is sufficient to allow self intersections in glued polygone?
+
+[Codex]
+“Is it enough to allow the glued polygon to intersect itself?” is a natural way to ask this. I’ll distinguish self-intersections from branching and check which obstruction applies to each.
+
+[Codex]
+**Corrected English**
+
+ “Is it sufficient to allow self-intersections in the glued polygon?”
+
+**No.** Self-intersections allow two different points of the polygon to have the same planar coordinate. The obstruction in our example is that **one point can acquire two different coordinates** when we continue the coordinate around a loop.
+
+Let \(S\) be the reflected rectangle map. If the polygon has a single-valued holomorphic coordinate \(W\), then \(R=S\circ W\). At every preimage \(z_0\in\mathbb H\) of a corner value,
+\[
+\deg_{z_0}R=2\deg_{z_0}W.
+\]
+This is even, however many times the polygon overlaps itself. Yet in the [degree-seven minimax example](https://github.com/timur222/stiefel-filters/blob/main/docs/four_bands/rectangle-factorization.md), every real corner value has a simple preimage in \(\mathbb H\).
+
+**Here is the extra gluing you need.** Take two right angles and join them along one edge to form a half-disk. Identify its two remaining radial edges by a half-turn about their common endpoint. That endpoint becomes an interior vertex of total angle \(\pi\).
+
+In the flat coordinate \(u\) centered at this vertex, the surface coordinate is \(z=u^2\). Going once around the vertex changes \(u\) to \(-u\). The rectangle map gives the same value at both coordinates because it is even about the corner.
+
+So you can draw the construction in the plane with overlaps, provided you also mark which cut edges are glued by half-turns. Overlaps alone do not encode that information.
