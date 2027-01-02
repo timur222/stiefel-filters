@@ -242,6 +242,22 @@ Continuation around the vertex changes its sign.
 The tile map is even around a corner, so its value is single-valued.
 For the example in §3 there is exactly one such interior vertex for each of the four corner values.
 
+### Gluing two adjacent corners
+
+Take the unit half-disk in the flat coordinate $u$ centered at the common vertex.
+Identify $u=r$ with $u=-r$ for each $0\le r\le1$.
+The two red radii become a single seam.
+
+![Rolling the half-disk until the two red radii meet](half-turn-steps.svg)
+
+In the disk coordinate $z=u^2$, the red seam maps to $[0,1]$ and the original shared edge inside the half-disk maps to $[-1,0]$.
+The purple semicircle from $r$ to $-r$ becomes a full circle of radius $r^2$.
+This explains how a cone of total angle $\pi$ has a disk as a conformal coordinate neighborhood.
+
+![Two right angles form the cone, and squaring gives a full disk](half-turn-gluing.svg)
+
+[Download the gluing steps (PNG)](half-turn-steps.png) · [Download the coordinate diagram (PNG)](half-turn-gluing.png)
+
 This reconstruction uses the rational map to determine the gluings.
 Finding the minimizer and its gluing pattern from prescribed band endpoints is a separate problem.
 The statement excludes constant maps, which cannot be compositions of the indicated nonconstant conformal maps.
